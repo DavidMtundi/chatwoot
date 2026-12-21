@@ -1,15 +1,10 @@
-version: '3'
-
 services:
   base: &base
+    profiles:
+      - build
     build:
       context: .
-      dockerfile: ./docker/Dockerfile
-      args:
-        BUNDLE_WITHOUT: ''
-        EXECJS_RUNTIME: 'Node'
-        RAILS_ENV: 'development'
-        RAILS_SERVE_STATIC_FILES: 'false'
+      dockerfile: ./docker/dockerfiles/dev.Dockerfile
     tty: true
     stdin_open: true
     image: chatwoot:development
@@ -17,6 +12,7 @@ services:
 
   rails:
     <<: *base
+    profiles: []
     build:
       context: .
       dockerfile: ./docker/dockerfiles/rails.Dockerfile
@@ -26,43 +22,56 @@ services:
       - node_modules:/app/node_modules
       - packs:/app/public/packs
       - cache:/app/tmp/cache
-      - bundle:/usr/local/bundle
+      - bundle:/gems
     depends_on:
-      - postgres
-      - redis
-      - vite
-      - mailhog
-      - sidekiq
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      vite:
+        condition: service_started
+      mailhog:
+        condition: service_started
+      sidekiq:
+        condition: service_started
     ports:
       - 3000:3000
     env_file: .env
     environment:
       - VITE_DEV_SERVER_HOST=vite
+      - VITE_RUBY_HOST=vite
       - NODE_ENV=development
       - RAILS_ENV=development
+      - DISABLE_ENTERPRISE=true
     entrypoint: docker/entrypoints/rails.sh
     command: ["bundle", "exec", "rails", "s", "-p", "3000", "-b", "0.0.0.0"]
 
   sidekiq:
     <<: *base
+    profiles: []
     image: chatwoot-rails:development
     volumes:
       - ./:/app:delegated
       - node_modules:/app/node_modules
       - packs:/app/public/packs
       - cache:/app/tmp/cache
-      - bundle:/usr/local/bundle
+      - bundle:/gems
     depends_on:
-      - postgres
-      - redis
-      - mailhog
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      mailhog:
+        condition: service_started
     environment:
       - NODE_ENV=development
       - RAILS_ENV=development
+      - DISABLE_ENTERPRISE=true
     command: ["bundle", "exec", "sidekiq", "-C", "config/sidekiq.yml"]
 
   vite:
     <<: *base
+    profiles: []
     build:
       context: .
       dockerfile: ./docker/dockerfiles/vite.Dockerfile
@@ -72,27 +81,35 @@ services:
       - node_modules:/app/node_modules
       - packs:/app/public/packs
       - cache:/app/tmp/cache
-      - bundle:/usr/local/bundle
+      - bundle:/gems
     ports:
       - "3036:3036" # Vite dev server
     environment:
       - VITE_DEV_SERVER_HOST=0.0.0.0
+      - VITE_RUBY_HOST=0.0.0.0
       - NODE_ENV=development
       - RAILS_ENV=development
+      - DISABLE_ENTERPRISE=true
     entrypoint: docker/entrypoints/vite.sh
     command: bin/vite dev
 
   postgres:
-    image: pgvector/pgvector:pg16
+    image: pgvector/pgvector:pg15
     restart: always
     ports:
-      - '5432:5432'
+      - '127.0.0.1:5435:5432'
     volumes:
-      - postgres:/data/postgres
+      - postgres:/var/lib/postgresql/data
+    env_file: .env
     environment:
-      - POSTGRES_DB=chatwoot
-      - POSTGRES_USER=postgres
-      - POSTGRES_PASSWORD=
+      - POSTGRES_DB=${POSTGRES_DATABASE:-chatwoot_dev}
+      - POSTGRES_USER=${POSTGRES_USERNAME:-postgres}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USERNAME:-postgres} -d ${POSTGRES_DATABASE:-chatwoot_dev}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
 
   redis:
     image: redis:alpine
@@ -103,6 +120,11 @@ services:
       - redis:/data/redis
     ports:
       - '6379:6379'
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"$REDIS_PASSWORD\" ping | grep PONG"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
 
   mailhog:
     image: mailhog/mailhog
