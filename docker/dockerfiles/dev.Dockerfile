@@ -42,12 +42,26 @@ WORKDIR /app
 
 # Layer 5: Ruby gems (cached by Gemfile.lock)
 COPY Gemfile Gemfile.lock ./
-RUN bundle config set --local force_ruby_platform true \
-  && bundle install -j 4 -r 5
+# grpc compiles with one C++ job per CPU by default, which exhausts Docker's memory
+ENV GRPC_RUBY_BUILD_PROCS="4"
+# Downloads persist in a cache mount, so an interrupted build resumes. Truncated
+# gems are removed between attempts because Bundler does not download them again.
+RUN --mount=type=cache,target=/gems/ruby/3.4.0/cache \
+  bundle config set --local force_ruby_platform true \
+  && for attempt in 1 2 3 4 5; do \
+    for gem in /gems/ruby/3.4.0/cache/*.gem; do \
+      tar -tf "$gem" > /dev/null 2>&1 || rm -f "$gem"; \
+    done; \
+    bundle install -j 4 -r 5 && break; \
+  done \
+  && bundle check
 
 # Layer 6: Node packages (cached by pnpm-lock.yaml)
 COPY package.json pnpm-lock.yaml ./
 RUN pnpm install --fetch-retries 5 --fetch-retry-mintimeout 10000
+
+# Layer 7: libvips for Active Storage image variants (avatars, thumbnails)
+RUN apk add --no-cache vips
 
 RUN mkdir -p /app/log
 COPY docker/entrypoints /app/docker/entrypoints

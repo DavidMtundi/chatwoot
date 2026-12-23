@@ -1,0 +1,58 @@
+# Runs this checkout in production mode, on top of docker-compose.yaml:
+#   docker compose -f docker-compose.yaml -f docker-compose.live.yaml up -d
+# Code changes need the live image to be rebuilt (see docker/dockerfiles/live.Dockerfile).
+x-live-environment: &live-environment
+  RAILS_ENV: production
+  NODE_ENV: production
+  INSTALLATION_ENV: docker
+  # Keeps account, user and message counts out of the daily version check
+  DISABLE_TELEMETRY: 'true'
+
+services:
+  rails:
+    build: !override
+      context: .
+      dockerfile: ./docker/dockerfiles/live.Dockerfile
+    image: chatwoot-live:local
+    restart: unless-stopped
+    environment: !override
+      <<: *live-environment
+    volumes: !override
+      - storage:/app/storage
+    depends_on: !override
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  sidekiq:
+    build: !reset null
+    image: chatwoot-live:local
+    restart: unless-stopped
+    environment: !override
+      <<: *live-environment
+    volumes: !override
+      - storage:/app/storage
+    depends_on: !override
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  # Assets are built into the live image, so the dev server only runs on request
+  vite:
+    profiles: !override
+      - dev
+
+  redis:
+    ports: !override
+      - '127.0.0.1:6379:6379'
+
+  mailhog:
+    restart: unless-stopped
+    ports: !override
+      - '127.0.0.1:1025:1025'
+      - '127.0.0.1:8025:8025'
+
+volumes:
+  storage:

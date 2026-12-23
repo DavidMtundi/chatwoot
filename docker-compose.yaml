@@ -87,6 +87,8 @@ services:
     environment:
       - VITE_DEV_SERVER_HOST=0.0.0.0
       - VITE_RUBY_HOST=0.0.0.0
+      # Rails proxies assets to this container as host "vite"; Vite 6 blocks unknown hosts
+      - __VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS=vite
       - NODE_ENV=development
       - RAILS_ENV=development
       - DISABLE_ENTERPRISE=true
