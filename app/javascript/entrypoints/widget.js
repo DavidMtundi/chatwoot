@@ -15,11 +15,13 @@ import {
   startsWithPlus,
   isPhoneNumberValidWithDialCode,
 } from 'shared/helpers/Validators';
+import { applyBrandName } from 'shared/helpers/brandTranslation';
 
 const i18n = createI18n({
   legacy: false, // https://github.com/intlify/vue-i18n/issues/1902
   locale: 'en',
   messages: i18nMessages,
+  postTranslation: applyBrandName,
 });
 
 const app = createApp(App);

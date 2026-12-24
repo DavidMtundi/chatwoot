@@ -30,6 +30,7 @@ import { domPurifyConfig } from 'shared/helpers/HTMLSanitizer.js';
 
 import { vResizeObserver } from '@vueuse/components';
 import { directive as onClickaway } from 'vue3-click-away';
+import { applyBrandName } from 'shared/helpers/brandTranslation';
 
 import 'floating-vue/dist/style.css';
 import '@chatwoot/viz/style.css';
@@ -39,6 +40,7 @@ const i18n = createI18n({
   locale: 'en',
   fallbackLocale: 'en',
   messages: i18nMessages,
+  postTranslation: applyBrandName,
 });
 
 sync(store, router);

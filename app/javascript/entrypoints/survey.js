@@ -5,12 +5,14 @@ import store from '../survey/store';
 import i18nMessages from '../survey/i18n';
 import App from '../survey/App.vue';
 import { domPurifyConfig } from '../shared/helpers/HTMLSanitizer';
+import { applyBrandName } from 'shared/helpers/brandTranslation';
 
 const app = createApp(App);
 const i18n = createI18n({
   legacy: false,
   locale: 'en',
   messages: i18nMessages,
+  postTranslation: applyBrandName,
 });
 
 app.use(i18n);
