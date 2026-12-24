@@ -58,14 +58,24 @@ COPY Gemfile Gemfile.lock ./
 
 RUN bundle config set --local force_ruby_platform true
 
-# Do not install development or test gems in production
-RUN if [ "$RAILS_ENV" = "production" ]; then \
-  bundle config set without 'development test'; bundle install -j 4 -r 3; \
-  else bundle install -j 4 -r 3; \
-  fi
+# grpc compiles with one C++ job per CPU by default, which exhausts memory on small servers
+ENV GRPC_RUBY_BUILD_PROCS="4"
+
+# BUNDLE_WITHOUT keeps development and test gems out of production images.
+# Downloads persist in a cache mount, so an interrupted build resumes. Truncated
+# gems are removed between attempts because Bundler does not download them again.
+RUN --mount=type=cache,target=/gems/ruby/3.4.0/cache \
+  for attempt in 1 2 3 4 5; do \
+    for gem in /gems/ruby/3.4.0/cache/*.gem; do \
+      tar -tf "$gem" > /dev/null 2>&1 || rm -f "$gem"; \
+    done; \
+    bundle install -j 4 -r 5 && break; \
+  done \
+  && bundle check
 
 COPY package.json pnpm-lock.yaml ./
-RUN pnpm i
+RUN --mount=type=cache,target=/root/.local/share/pnpm/store \
+  pnpm install --fetch-retries 5 --fetch-retry-mintimeout 10000
 
 COPY . /app
 
@@ -109,17 +119,21 @@ ARG RAILS_ENV=production
 ENV RAILS_ENV=${RAILS_ENV}
 ENV BUNDLE_PATH="/gems"
 
-RUN apk update && apk upgrade --no-cache && apk add --no-cache \
-  build-base \
-  openssl \
-  tzdata \
-  postgresql-client \
-  postgresql-dev \
-  imagemagick \
-  git \
-  vips \
-  vips-dev \
-  nodejs \
+# Runtime libraries only; compilers and headers stay in the build stage.
+# The cache mount keeps finished downloads when a slow mirror interrupts an attempt.
+RUN --mount=type=cache,target=/etc/apk/cache \
+  for attempt in 1 2 3 4 5; do \
+    apk update && apk upgrade && apk add \
+      openssl \
+      tzdata \
+      postgresql-client \
+      imagemagick \
+      git \
+      vips \
+      nodejs \
+      && installed=true && break; \
+  done \
+  && [ "$installed" = true ] \
   && gem install bundler -v "$BUNDLER_VERSION"
 
 # Restrict libvips to its trusted image loaders when generating variants

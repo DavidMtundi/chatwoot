@@ -1,0 +1,97 @@
+# Production stack for Dokploy (or any single Docker host behind a reverse proxy).
+# In Dokploy, set Compose Path to ./docker-compose.dokploy.yaml, paste
+# .env.dokploy.example into the Environment tab, and add a domain for
+# service "rails" on port 3000. See docs/deploy-dokploy.md.
+x-app: &app
+  image: chatwoot-app:latest
+  # Built here by the rails service; never fetch this name from a public registry
+  pull_policy: never
+  restart: unless-stopped
+  env_file: .env
+  environment: &app-environment
+    NODE_ENV: production
+    RAILS_ENV: production
+    INSTALLATION_ENV: docker
+    RAILS_LOG_TO_STDOUT: 'true'
+    ACTIVE_STORAGE_SERVICE: local
+    FRONTEND_URL: ${FRONTEND_URL:?Set FRONTEND_URL to the public https address}
+    SECRET_KEY_BASE: ${SECRET_KEY_BASE:?Set SECRET_KEY_BASE}
+    POSTGRES_HOST: postgres
+    POSTGRES_PORT: '5432'
+    POSTGRES_DATABASE: chatwoot_production
+    POSTGRES_USERNAME: chatwoot
+    POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+    REDIS_URL: redis://redis:6379
+    REDIS_PASSWORD: ${REDIS_PASSWORD:?Set REDIS_PASSWORD}
+  volumes:
+    - storage_data:/app/storage
+  entrypoint: docker/entrypoints/rails.sh
+
+services:
+  rails:
+    <<: *app
+    pull_policy: build
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    # Creates or migrates the database on every deploy, then starts the web server
+    command:
+      - sh
+      - -c
+      - POSTGRES_STATEMENT_TIMEOUT=600s bundle exec rails db:chatwoot_prepare && exec bundle exec rails s -p 3000 -b 0.0.0.0
+    expose:
+      - '3000'
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      # The header stops FORCE_SSL from redirecting this internal check to https
+      test: ['CMD', 'wget', '-qO-', '--header', 'X-Forwarded-Proto: https', 'http://127.0.0.1:3000/health']
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 300s
+
+  sidekiq:
+    <<: *app
+    command: ['bundle', 'exec', 'sidekiq', '-C', 'config/sidekiq.yml']
+    # Waits for rails so jobs never run against an unmigrated database
+    depends_on:
+      rails:
+        condition: service_healthy
+
+  postgres:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: chatwoot_production
+      POSTGRES_USER: chatwoot
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U chatwoot -d chatwoot_production']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ['sh', '-c', 'exec redis-server --appendonly yes --requirepass "$$REDIS_PASSWORD"']
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Set REDIS_PASSWORD}
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ['CMD-SHELL', 'REDISCLI_AUTH="$$REDIS_PASSWORD" redis-cli ping | grep -q PONG']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  storage_data:
+  postgres_data:
+  redis_data:
