@@ -87,6 +87,12 @@ RUN if [ "$RAILS_ENV" = "production" ]; then \
   && rm -rf spec tests node_modules tmp/cache tmp/local_secret.txt; \
   fi
 
+# Rails serves the .gz copy of a static file to browsers that accept it
+RUN if [ "$RAILS_ENV" = "production" ]; then \
+  find public/vite -type f \( -name "*.js" -o -name "*.css" -o -name "*.svg" \) -size +1k \
+    -exec gzip -9 -k {} +; \
+  fi
+
 # Generate .git_sha file with current commit hash
 RUN git rev-parse HEAD > /app/.git_sha
 
