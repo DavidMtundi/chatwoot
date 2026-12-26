@@ -1,9 +1,14 @@
 import { nextTick } from 'vue';
 import { config, mount } from '@vue/test-utils';
 import { createI18n, I18nT, useI18n } from 'vue-i18n';
-import dashboardMessages from 'dashboard/i18n';
 import widgetMessages from 'widget/i18n';
 import surveyMessages from 'survey/i18n';
+
+const dashboardMessages = Object.fromEntries(
+  Object.entries(
+    import.meta.glob('../bundles/*.js', { eager: true, import: 'default' })
+  ).map(([path, messages]) => [path.split('/').pop().slice(0, -3), messages])
+);
 
 const originalPlugins = config.global.plugins;
 

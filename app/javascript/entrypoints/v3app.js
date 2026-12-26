@@ -1,7 +1,10 @@
 import { createApp } from 'vue';
 import { createI18n } from 'vue-i18n';
 
-import i18nMessages from 'dashboard/i18n';
+import i18nMessages, {
+  loadLocaleMessages,
+  loadMessagesOnLocaleChange,
+} from 'dashboard/i18n';
 import * as Sentry from '@sentry/vue';
 import {
   initializeAnalyticsEvents,
@@ -25,6 +28,7 @@ const i18n = createI18n({
   messages: i18nMessages,
   postTranslation: applyBrandName,
 });
+loadMessagesOnLocaleChange(i18n);
 
 const app = createApp(App);
 app.use(i18n);
@@ -65,5 +69,8 @@ initializeAnalyticsEvents();
 initalizeRouter();
 
 window.onload = () => {
-  app.mount('#app');
+  // Mount even if the download fails: the app then renders in English.
+  loadLocaleMessages(i18n, window.chatwootConfig.selectedLocale).finally(() =>
+    app.mount('#app')
+  );
 };
