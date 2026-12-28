@@ -237,4 +237,38 @@ RSpec.describe Workflows::ExecuteRunJob do
       expect(outcomes).to eq([%w[hours no]])
     end
   end
+
+  context 'with a separate workflow for each email inbox' do
+    let(:work_inbox) { create(:channel_email, account: account).inbox }
+    let(:personal_inbox) { create(:channel_email, account: account).inbox }
+
+    def create_inbox_workflow(selected_inbox, reply, event_name)
+      steps = [
+        { id: 'inbox', type: 'condition', yes: 'reply',
+          conditions: [{ attribute_key: 'inbox_id', filter_operator: 'equal_to', values: [selected_inbox.id], query_operator: nil }] },
+        { id: 'reply', type: 'action', action_name: 'send_message', action_params: [reply] }
+      ]
+      create(:workflow, account: account, event_name: event_name, definition: { start: 'inbox', steps: steps })
+    end
+
+    def replies_in(selected_inbox, event_name)
+      conversation = create(:conversation, account: account, inbox: selected_inbox)
+      message = create(:message, account: account, conversation: conversation, message_type: :incoming)
+      event = Events::Base.new(event_name, Time.zone.now, { conversation: conversation, message: message })
+      WorkflowListener.instance.public_send(event.method_name, event)
+      conversation.workflow_runs.each { |workflow_run| described_class.perform_now(workflow_run) }
+      conversation.messages.outgoing.pluck(:content)
+    end
+
+    %w[message.created conversation.created].each do |event_name|
+      it "replies only with the workflow of the receiving inbox on #{event_name}" do
+        create_inbox_workflow(work_inbox, 'Work reply', event_name.tr('.', '_'))
+        create_inbox_workflow(personal_inbox, 'Personal reply', event_name.tr('.', '_'))
+
+        expect(replies_in(work_inbox, event_name)).to eq(['Work reply'])
+        expect(replies_in(personal_inbox, event_name)).to eq(['Personal reply'])
+        expect(replies_in(inbox, event_name)).to be_empty
+      end
+    end
+  end
 end

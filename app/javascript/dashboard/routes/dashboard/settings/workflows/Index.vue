@@ -17,6 +17,7 @@ import {
 } from 'dashboard/components-next/table';
 import BaseSettingsHeader from '../components/BaseSettingsHeader.vue';
 import SettingsLayout from '../SettingsLayout.vue';
+import TemplateDialog from './components/TemplateDialog.vue';
 
 const { t } = useI18n();
 const router = useRouter();
@@ -26,6 +27,7 @@ const workflows = ref([]);
 const isLoading = ref(true);
 const searchQuery = ref('');
 const workflowToDelete = ref(null);
+const templateDialogRef = ref(null);
 
 const visibleWorkflows = computed(() => {
   const query = searchQuery.value.trim();
@@ -97,6 +99,11 @@ const cloneWorkflow = async ({ id }) => {
   }
 };
 
+const addTemplateWorkflow = workflow => {
+  workflows.value = [...workflows.value, workflow];
+  useAlert(t('WORKFLOWS.API.TURNED_ON'));
+};
+
 const deleteWorkflow = async () => {
   const { id } = workflowToDelete.value;
   workflowToDelete.value = null;
@@ -133,6 +140,13 @@ onMounted(fetchWorkflows);
         :search-placeholder="t('WORKFLOWS.LIST.SEARCH')"
       >
         <template #actions>
+          <Button
+            :label="t('WORKFLOWS.TEMPLATES.USE')"
+            size="sm"
+            variant="faded"
+            color="slate"
+            @click="templateDialogRef.open()"
+          />
           <Button
             :label="t('WORKFLOWS.LIST.CREATE')"
             size="sm"
@@ -186,6 +200,12 @@ onMounted(fetchWorkflows);
         </template>
       </BaseTable>
     </template>
+
+    <TemplateDialog
+      ref="templateDialogRef"
+      @created="addTemplateWorkflow"
+      @customize="openEditor"
+    />
 
     <woot-delete-modal
       :show="Boolean(workflowToDelete)"

@@ -9,11 +9,66 @@
       "CREATE": "Create workflow",
       "SEARCH": "Search workflows...",
       "LOADING": "Loading workflows",
-      "EMPTY": "No workflows yet. Create one to get started.",
+      "EMPTY": "No workflows yet. Create one, or start from a template.",
       "NO_RESULTS": "No workflows match your search",
       "EDIT": "Edit",
       "CLONE": "Duplicate",
       "DELETE": "Delete"
+    },
+    "TEMPLATES": {
+      "USE": "Use a template",
+      "TITLE": "Support templates",
+      "DESCRIPTION": "Pick a ready-made workflow, choose your inboxes and turn it on.",
+      "REPLIES": "Sends a message to customers",
+      "INBOXES": "Which inboxes should it work in?",
+      "NO_INBOXES": "Add an inbox first, then come back to use this template.",
+      "HOURS_MISSING": "Set business hours for {inboxes} first. Without them, this inbox always counts as open and nothing is sent.",
+      "MESSAGE": "Message customers will receive",
+      "NOTE": "Private note your team will see",
+      "BACK": "Back",
+      "CUSTOMIZE": "Customize first",
+      "TURN_ON": "Turn on",
+      "ITEMS": {
+        "EMAIL_RECEIVED": {
+          "NAME": "Confirm we got the message",
+          "DESCRIPTION": "Replies once when a customer starts a new conversation.",
+          "MESSAGE": "Hi {'{{'}contact.name{'}}'},\n\nThank you for getting in touch. We've received your message and will reply shortly."
+        },
+        "OUT_OF_HOURS": {
+          "NAME": "Reply outside business hours",
+          "DESCRIPTION": "Tells customers you're closed when they start a conversation outside the inbox's business hours. Turn off the inbox's own away message to avoid sending two.",
+          "MESSAGE": "Hi {'{{'}contact.name{'}}'},\n\nThank you for your message. We're closed at the moment and will reply when we're back."
+        },
+        "HOLDING_REPLY": {
+          "NAME": "Apologize for a slow reply",
+          "DESCRIPTION": "Lets customers know they haven't been forgotten when nobody has replied to a new conversation after 24 hours.",
+          "MESSAGE": "Hi {'{{'}contact.name{'}}'},\n\nWe're sorry for the wait. We haven't forgotten your message and will reply as soon as we can."
+        },
+        "SILENT_CUSTOMER": {
+          "NAME": "Follow up, then close",
+          "DESCRIPTION": "Follows up 3 days after a customer's last message if your team has replied and they haven't. Resolves the conversation after 4 more days of silence.",
+          "MESSAGE": "Hi {'{{'}contact.name{'}}'},\n\nWe're checking whether you still need help with this. If you do, just reply to this message. Otherwise, we'll close this conversation in a few days."
+        },
+        "UNANSWERED": {
+          "NAME": "Flag unanswered conversations",
+          "DESCRIPTION": "Sets high priority and adds a private note when nobody has replied to a new conversation after 4 hours.",
+          "NOTE": "Nobody has replied to this customer for 4 hours."
+        },
+        "URGENT": {
+          "NAME": "Prioritize urgent messages",
+          "DESCRIPTION": "Sets urgent priority when a message or email subject contains urgent, ASAP, emergency or immediately."
+        },
+        "REFUND": {
+          "NAME": "Flag refunds and cancellations",
+          "DESCRIPTION": "Sets high priority and adds a private note when a message or email subject mentions a refund, cancellation or chargeback.",
+          "NOTE": "This customer may be asking for a refund or cancellation."
+        },
+        "REOPENED": {
+          "NAME": "Flag reopened conversations",
+          "DESCRIPTION": "Sets high priority and adds a private note when a conversation is reopened or comes back from snooze.",
+          "NOTE": "This conversation was opened again. Check what happened before replying."
+        }
+      }
     },
     "EDITOR": {
       "BACK": "Back to workflows",
