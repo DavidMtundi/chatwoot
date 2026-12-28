@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_15_125127) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_26_172241) do
   # These extensions should be enabled to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -1912,6 +1912,39 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_15_125127) do
     t.string "name"
     t.string "secret"
     t.index ["account_id", "url"], name: "index_webhooks_on_account_id_and_url", unique: true
+  end
+
+  create_table "workflow_runs", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "workflow_id", null: false
+    t.bigint "conversation_id", null: false
+    t.bigint "message_id"
+    t.string "event_key", null: false
+    t.integer "status", default: 0, null: false
+    t.jsonb "definition", default: {}, null: false
+    t.string "current_step_id"
+    t.datetime "resume_at"
+    t.jsonb "log", default: [], null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_workflow_runs_on_account_id"
+    t.index ["conversation_id"], name: "index_workflow_runs_on_conversation_id"
+    t.index ["status", "resume_at"], name: "index_workflow_runs_on_status_and_resume_at"
+    t.index ["status", "updated_at"], name: "index_workflow_runs_on_status_and_updated_at"
+    t.index ["workflow_id", "conversation_id", "event_key"], name: "uniq_workflow_run_event", unique: true
+    t.index ["workflow_id", "created_at"], name: "index_workflow_runs_on_workflow_id_and_created_at"
+  end
+
+  create_table "workflows", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.string "name", null: false
+    t.text "description"
+    t.string "event_name", null: false
+    t.boolean "active", default: false, null: false
+    t.jsonb "definition", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "event_name"], name: "index_workflows_on_account_id_and_event_name"
   end
 
   create_table "working_hours", force: :cascade do |t|

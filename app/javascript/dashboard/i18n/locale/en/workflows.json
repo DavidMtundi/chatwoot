@@ -1,0 +1,119 @@
+{
+  "WORKFLOWS": {
+    "HEADER": "Workflows",
+    "DESCRIPTION": "Draw what should happen when a message arrives: check conditions, branch, wait, reply, assign or call another system. A person takes over whenever a step fails.",
+    "BUSINESS_HOURS_HINT": "Uses the inbox's business hours",
+    "LIST": {
+      "NAME": "Name",
+      "ACTIVE": "Active",
+      "CREATE": "Create workflow",
+      "SEARCH": "Search workflows...",
+      "LOADING": "Loading workflows",
+      "EMPTY": "No workflows yet. Create one to get started.",
+      "NO_RESULTS": "No workflows match your search",
+      "EDIT": "Edit",
+      "CLONE": "Duplicate",
+      "DELETE": "Delete"
+    },
+    "EDITOR": {
+      "BACK": "Back to workflows",
+      "NAME_PLACEHOLDER": "Name this workflow",
+      "TRIGGER_LABEL": "Start this workflow when",
+      "SAVE": "Save"
+    },
+    "PANELS": {
+      "TRIGGER": "Trigger",
+      "TEST": "Test",
+      "HISTORY": "History"
+    },
+    "CANVAS": {
+      "TRIGGER": "Starts the workflow",
+      "ADD_STEP": "Click to add a step, or drag to connect",
+      "DISCONNECT": "Remove connection",
+      "INCOMPLETE": "Needs to be filled in",
+      "UNREACHABLE": "Not connected, will not run"
+    },
+    "EVENTS": {
+      "MESSAGE_CREATED": "Message received",
+      "CONVERSATION_CREATED": "Conversation started",
+      "CONVERSATION_OPENED": "Conversation reopened",
+      "CONVERSATION_RESOLVED": "Conversation resolved"
+    },
+    "STEPS": {
+      "CONDITION": "If / else",
+      "BUSINESS_HOURS": "Within business hours?",
+      "REPLIED": "Has someone replied?",
+      "WAIT": "Wait",
+      "ACTION": "Do something"
+    },
+    "REPLIED_BY": {
+      "AGENT": "A team member replied",
+      "CUSTOMER": "The customer wrote again"
+    },
+    "OUTCOMES": {
+      "YES": "Yes",
+      "NO": "No",
+      "DONE": "Done",
+      "WAITING": "Waited",
+      "FAILED": "Failed",
+      "WOULD_RUN": "Would run",
+      "WOULD_WAIT": "Would wait"
+    },
+    "STATUSES": {
+      "QUEUED": "Starting",
+      "RUNNING": "Running",
+      "WAITING": "Waiting",
+      "COMPLETED": "Completed",
+      "FAILED": "Failed",
+      "CANCELLED": "Cancelled",
+      "SKIPPED": "Skipped: hourly limit reached"
+    },
+    "SETTINGS": {
+      "CONDITION_HELP": "The Yes path runs when these match. Otherwise the No path runs.",
+      "ADD_CONDITION": "Add condition",
+      "WAIT_HELP": "Pause here before the next step, for up to 30 days.",
+      "REPLIED_HELP": "Checks for a reply since the workflow started. Place it after a wait to follow up on unanswered messages.",
+      "BUSINESS_HOURS_HELP": "The Yes path runs while the inbox is open. An inbox without business hours is always open. Set the hours in the inbox settings.",
+      "REMOVE_STEP": "Remove step"
+    },
+    "TEST": {
+      "HELP": "Try this workflow on an existing conversation. Conditions are really checked, but nothing is sent or changed.",
+      "CONVERSATION": "Conversation number",
+      "PLACEHOLDER": "For example 12",
+      "RUN": "Run test",
+      "NOT_FOUND": "There is no conversation with this number"
+    },
+    "HISTORY": {
+      "EMPTY": "This workflow has not run yet",
+      "ERROR": "The history could not be loaded",
+      "MORE": "Load more",
+      "CONVERSATION": "Conversation #{id}"
+    },
+    "VALIDATION": {
+      "NAME": "Give the workflow a name first",
+      "NO_STEPS": "Add at least one step first",
+      "INCOMPLETE": "Fill in this step first",
+      "LOOP": "Steps cannot loop back to an earlier step"
+    },
+    "LEAVE": {
+      "TITLE": "Leave without saving?",
+      "DESCRIPTION": "Your changes to this workflow will be lost.",
+      "CONFIRM": "Leave",
+      "CANCEL": "Keep editing"
+    },
+    "DELETE": {
+      "TITLE": "Delete workflow",
+      "MESSAGE": "This also deletes its history and stops runs that are waiting:",
+      "CONFIRM": "Delete",
+      "CANCEL": "Keep"
+    },
+    "API": {
+      "SAVED": "Workflow saved",
+      "CLONED": "Workflow duplicated. The copy is turned off.",
+      "DELETED": "Workflow deleted",
+      "TURNED_ON": "Workflow turned on",
+      "TURNED_OFF": "Workflow turned off",
+      "LOAD_ERROR": "The workflow could not be loaded"
+    }
+  }
+}

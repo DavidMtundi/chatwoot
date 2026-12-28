@@ -22,6 +22,10 @@ class AutomationRules::ActionService < ActionService
 
   private
 
+  def message_attribution
+    { automation_rule_id: @rule.id }
+  end
+
   def send_attachment(blob_ids)
     return if conversation_a_tweet?
 
@@ -29,7 +33,7 @@ class AutomationRules::ActionService < ActionService
 
     return if blobs.blank?
 
-    params = { content: nil, private: false, attachments: blobs, content_attributes: { automation_rule_id: @rule.id } }
+    params = { content: nil, private: false, attachments: blobs, content_attributes: message_attribution }
     Messages::MessageBuilder.new(nil, @conversation, params).perform
   end
 
@@ -41,7 +45,7 @@ class AutomationRules::ActionService < ActionService
   def send_message(message)
     return if conversation_a_tweet?
 
-    params = { content: message[0], private: false, content_attributes: { automation_rule_id: @rule.id } }
+    params = { content: message[0], private: false, content_attributes: message_attribution }
     Messages::MessageBuilder.new(nil, @conversation, params).perform
   end
 
@@ -55,7 +59,7 @@ class AutomationRules::ActionService < ActionService
     message_params = {
       content: template[:content],
       private: false,
-      content_attributes: { automation_rule_id: @rule.id },
+      content_attributes: message_attribution,
       template_params: template[:template_params].merge(content_mode: 'raw_template')
     }
     Messages::MessageBuilder.new(nil, @conversation, message_params).perform
@@ -84,7 +88,7 @@ class AutomationRules::ActionService < ActionService
   def add_private_note(message)
     return if conversation_a_tweet?
 
-    params = { content: message[0], private: true, content_attributes: { automation_rule_id: @rule.id } }
+    params = { content: message[0], private: true, content_attributes: message_attribution }
     Messages::MessageBuilder.new(nil, @conversation.reload, params).perform
   end
 

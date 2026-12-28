@@ -19,6 +19,9 @@ class TriggerScheduledItemsJob < ApplicationJob
 
     # Job to trigger pending executions
     AutomationRules::TriggerPendingExecutionsJob.perform_later
+
+    # Job to resume workflow runs and hand over interrupted ones
+    Workflows::SweepRunsJob.perform_later
   end
 end
 

@@ -144,7 +144,7 @@ class ActionCableListener < BaseListener
   # user (the assigned agent, NOT the performer). Neither requires inferring
   # automation from a missing Current.user.
   def automatic_assignment?(event)
-    [Inbox, AssignmentPolicy, AutomationRule].include?(event.data[:performed_by].class) || event.data[:user].present?
+    [Inbox, AssignmentPolicy, AutomationRule, Workflow].include?(event.data[:performed_by].class) || event.data[:user].present?
   end
 
   def account_token(account)

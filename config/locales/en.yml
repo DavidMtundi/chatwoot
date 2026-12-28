@@ -835,6 +835,9 @@ en:
     policy_actor: 'Automation System via %{policy_name}'
   automation:
     system_name: 'Automation System'
+  workflows:
+    hand_over_note: 'The workflow "%{name}" stopped because a step failed. Please take over this conversation.'
+    interrupted: 'The workflow was interrupted'
   crm:
     no_message: 'No messages in conversation'
     attachment: '[Attachment: %{type}]'

@@ -1,0 +1,69 @@
+require 'rails_helper'
+
+RSpec.describe Workflow do
+  let(:account) { create(:account) }
+  let(:action) { { 'id' => 'a', 'type' => 'action', 'action_name' => 'resolve_conversation' } }
+
+  def workflow_with(*steps, start: steps.first['id'])
+    build(:workflow, account: account, definition: { 'start' => start, 'steps' => steps })
+  end
+
+  it 'accepts a branching definition whose branches join again' do
+    condition = { 'id' => 'c', 'type' => 'condition', 'yes' => 'w', 'no' => 'a',
+                  'conditions' => [
+                    { 'attribute_key' => 'content', 'filter_operator' => 'contains', 'values' => ['fees'], 'query_operator' => 'or' },
+                    { 'attribute_key' => 'mail_subject', 'filter_operator' => 'contains', 'values' => ['fees'], 'query_operator' => nil }
+                  ] }
+    wait = { 'id' => 'w', 'type' => 'wait', 'minutes' => 10, 'next' => 'a' }
+
+    expect(workflow_with(condition, wait, action)).to be_valid
+  end
+
+  it 'rejects definitions that loop back' do
+    wait = { 'id' => 'w', 'type' => 'wait', 'minutes' => 10, 'next' => 'a' }
+
+    expect(workflow_with(action.merge('next' => 'w'), wait)).not_to be_valid
+  end
+
+  it 'rejects broken graphs and unknown steps' do
+    expect(workflow_with(action.merge('next' => 'missing'))).not_to be_valid
+    expect(workflow_with(action, start: 'missing')).not_to be_valid
+    expect(workflow_with(action, action)).not_to be_valid
+    expect(workflow_with({ 'id' => 'x', 'type' => 'unknown' })).not_to be_valid
+    expect(build(:workflow, account: account, definition: { 'steps' => 'text' })).not_to be_valid
+  end
+
+  it 'rejects more steps than the limit' do
+    steps = Array.new(WorkflowDefinitionValidator::MAX_STEPS + 1) { |index| action.merge('id' => index.to_s) }
+
+    expect(workflow_with(*steps)).not_to be_valid
+  end
+
+  it 'rejects unknown and incomplete actions' do
+    expect(workflow_with(action.merge('action_name' => 'destroy'))).not_to be_valid
+    expect(workflow_with(action.merge('action_name' => 'send_message', 'action_params' => ['']))).not_to be_valid
+    expect(workflow_with(action.merge('action_name' => 'send_webhook_event', 'action_params' => ['file:///etc/passwd']))).not_to be_valid
+  end
+
+  it 'rejects conditions that could reach the query unchecked' do
+    valid = { 'attribute_key' => 'content', 'filter_operator' => 'contains', 'values' => ['fees'], 'query_operator' => nil }
+    condition = ->(*conditions) { workflow_with({ 'id' => 'c', 'type' => 'condition', 'conditions' => conditions }) }
+
+    expect(condition.call(valid)).to be_valid
+    expect(condition.call(valid.merge('attribute_key' => 'id; DROP TABLE messages'))).not_to be_valid
+    expect(condition.call(valid.merge('query_operator' => 'OR 1=1 --'), valid)).not_to be_valid
+    expect(condition.call(valid.merge('filter_operator' => 'attribute_changed'))).not_to be_valid
+    expect(condition.call(valid, valid)).not_to be_valid
+  end
+
+  it 'cancels waiting runs when it is turned off' do
+    workflow = create(:workflow, account: account)
+    waiting = create(:workflow_run, workflow: workflow, status: :waiting, resume_at: 1.hour.from_now)
+    completed = create(:workflow_run, workflow: workflow, status: :completed)
+
+    workflow.update!(active: false)
+
+    expect(waiting.reload).to be_cancelled
+    expect(completed.reload).to be_completed
+  end
+end

@@ -58,9 +58,8 @@ class Account < ApplicationRecord
 
   store_accessor :settings, :audio_transcriptions, :auto_resolve_label, :auto_translate, :translation_provider
   store_accessor :settings, :captain_models, :captain_features, :captain_auto_resolve_mode
-  store_accessor :settings, :reporting_timezone
+  store_accessor :settings, :reporting_timezone, :enforce_mfa
   store_accessor :settings, :keep_pending_on_bot_failure, :copilot_classic_layout
-  store_accessor :settings, :enforce_mfa
   include AccountCaptainAutoResolve
 
   has_many :account_users, dependent: :destroy_async
@@ -71,6 +70,7 @@ class Account < ApplicationRecord
   has_many :assignment_policies, dependent: :destroy_async
   has_many :automation_rules, dependent: :destroy_async
   has_many :automation_rule_pending_executions, dependent: :delete_all
+  has_many :workflows, dependent: :destroy_async
   has_many :macros, dependent: :destroy_async
   has_many :campaigns, dependent: :destroy_async
   has_many :canned_responses, dependent: :destroy_async

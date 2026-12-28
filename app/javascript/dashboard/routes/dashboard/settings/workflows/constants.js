@@ -1,0 +1,72 @@
+export const TRIGGER_ID = 'trigger';
+
+export const WORKFLOW_EVENTS = [
+  'message_created',
+  'conversation_created',
+  'conversation_opened',
+  'conversation_resolved',
+];
+
+export const STEP_TYPES = {
+  CONDITION: 'condition',
+  BUSINESS_HOURS: 'business_hours',
+  REPLIED: 'replied',
+  WAIT: 'wait',
+  ACTION: 'action',
+};
+
+export const STEP_ICONS = {
+  [STEP_TYPES.CONDITION]: 'i-lucide-split',
+  [STEP_TYPES.BUSINESS_HOURS]: 'i-lucide-calendar-clock',
+  [STEP_TYPES.REPLIED]: 'i-lucide-message-circle-question',
+  [STEP_TYPES.WAIT]: 'i-lucide-timer',
+  [STEP_TYPES.ACTION]: 'i-lucide-zap',
+};
+
+export const DECISION_TYPES = [
+  STEP_TYPES.CONDITION,
+  STEP_TYPES.BUSINESS_HOURS,
+  STEP_TYPES.REPLIED,
+];
+
+export const REPLIED_BY = { AGENT: 'agent', CUSTOMER: 'customer' };
+
+export const DEFAULT_WAIT_MINUTES = 60;
+export const MAX_WAIT_MINUTES = 43200; // 30 days
+export const MAX_STEPS = 50;
+
+// Automation actions a workflow step can run, in menu order.
+export const WORKFLOW_ACTIONS = [
+  'send_message',
+  'add_private_note',
+  'add_label',
+  'remove_label',
+  'assign_agent',
+  'assign_team',
+  'remove_assigned_agent',
+  'remove_assigned_team',
+  'change_priority',
+  'open_conversation',
+  'pending_conversation',
+  'resolve_conversation',
+  'snooze_conversation',
+  'mute_conversation',
+  'send_email_to_team',
+  'send_email_transcript',
+  'send_webhook_event',
+];
+
+// Workflows run on customer messages only, and never on AI conditions.
+export const EXCLUDED_CONDITIONS = [
+  'captain_condition',
+  'message_type',
+  'private_note',
+];
+
+// Canvas geometry, in the pixel units shared by the cards and the SVG connections.
+export const CARD_WIDTH = 240;
+export const CARD_HEIGHT = 72;
+export const COLUMN_GAP = 150;
+export const ROW_GAP = 140;
+export const CANVAS_PADDING = 200;
+export const TRIGGER_POSITION = { x: 200, y: 24 };
