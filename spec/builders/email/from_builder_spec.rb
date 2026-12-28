@@ -29,6 +29,14 @@ RSpec.describe Email::FromBuilder do
           expect(result).to include('support@example.com')
         end
 
+        it 'uses only the business name when no person sent the message' do
+          current_message.update!(sender: nil)
+
+          result = described_class.new(inbox: inbox, message: current_message).build
+
+          expect(result).to eq("#{inbox.sanitized_business_name} <support@example.com>")
+        end
+
         it 'uses the sender locale for the friendly name' do
           agent.update!(ui_settings: { 'locale' => 'de' })
 

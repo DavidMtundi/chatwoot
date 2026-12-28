@@ -18,13 +18,13 @@ class Email::BaseBuilder
   end
 
   def custom_sender_name
-    message&.sender&.available_name || I18n.t('conversations.reply.email.header.notifications')
+    message&.sender&.available_name
   end
 
   def sender_name(sender_email)
     # Friendly: <agent_name> from <business_name>
-    # Professional: <business_name>
-    if inbox.friendly?
+    # Professional, or a message no person sent: <business_name>
+    if inbox.friendly? && custom_sender_name.present?
       Email::SenderNameBuilder.new(
         account: account,
         sender: message&.sender,

@@ -90,7 +90,8 @@ class ConversationReplyMailer < ApplicationMailer
   end
 
   def sender_name(sender_email)
-    if @inbox.friendly?
+    # Automatic replies in unassigned conversations have no person to name, so they show only the business name.
+    if @inbox.friendly? && custom_sender_name.present?
       Email::SenderNameBuilder.new(
         account: @account,
         sender: current_message&.sender,
@@ -108,7 +109,7 @@ class ConversationReplyMailer < ApplicationMailer
   end
 
   def custom_sender_name
-    current_message&.sender&.available_name || @agent&.available_name || I18n.t('conversations.reply.email.header.notifications')
+    current_message&.sender&.available_name || @agent&.available_name
   end
 
   def business_name
