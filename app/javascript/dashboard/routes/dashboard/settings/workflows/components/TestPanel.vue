@@ -5,7 +5,7 @@ import { useAlert } from 'dashboard/composables';
 import { parseAPIErrorResponse } from 'dashboard/store/utils/api';
 import WorkflowsAPI from 'dashboard/api/workflows';
 import Button from 'dashboard/components-next/button/Button.vue';
-import Input from 'dashboard/components-next/input/Input.vue';
+import ConversationSelect from './ConversationSelect.vue';
 import RunLog from './RunLog.vue';
 
 const props = defineProps({
@@ -51,22 +51,13 @@ const runTest = async () => {
     <p class="mb-0 text-sm text-n-slate-11">
       {{ t('WORKFLOWS.TEST.HELP') }}
     </p>
-    <form class="flex items-end gap-2" @submit.prevent="runTest">
-      <Input
-        v-model="conversationId"
-        type="number"
-        min="1"
-        class="flex-1"
-        :label="t('WORKFLOWS.TEST.CONVERSATION')"
-        :placeholder="t('WORKFLOWS.TEST.PLACEHOLDER')"
-      />
-      <Button
-        type="submit"
-        :label="t('WORKFLOWS.TEST.RUN')"
-        :is-loading="isRunning"
-        :disabled="!conversationId || isRunning"
-      />
-    </form>
+    <ConversationSelect v-model="conversationId" />
+    <Button
+      :label="t('WORKFLOWS.TEST.RUN')"
+      :is-loading="isRunning"
+      :disabled="!conversationId || isRunning"
+      @click="runTest"
+    />
     <RunLog v-if="entries" :entries="entries" :options="options" />
   </div>
 </template>

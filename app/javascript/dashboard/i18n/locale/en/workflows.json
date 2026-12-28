@@ -101,8 +101,11 @@
     },
     "TEST": {
       "HELP": "Try this workflow on an existing conversation. Conditions are really checked, but nothing is sent or changed.",
-      "CONVERSATION": "Conversation number",
-      "PLACEHOLDER": "For example 12",
+      "CONVERSATION": "Conversation",
+      "PLACEHOLDER": "Choose a conversation",
+      "SEARCH_PLACEHOLDER": "Number, name, email or subject",
+      "NO_CONVERSATIONS": "No conversations found",
+      "LOAD_ERROR": "The conversations could not be loaded",
       "RUN": "Run test",
       "NOT_FOUND": "There is no conversation with this number"
     },
