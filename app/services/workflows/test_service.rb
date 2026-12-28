@@ -12,7 +12,7 @@ class Workflows::TestService
     step_id = @definition.start_id
     while (step = @definition.step(step_id))
       outcome = outcome_for(step)
-      log << { step_id: step['id'], type: step['type'], action_name: step['action_name'], outcome: outcome }.compact
+      log << { step_id: step['id'], type: step['type'], action_name: step['action_name'], outcome: outcome, missing: missing_details(step) }.compact
       step_id = Workflows::DecisionService::TYPES.include?(step['type']) ? step[outcome] : step['next']
     end
     log
@@ -25,6 +25,10 @@ class Workflows::TestService
     return 'would_wait' if step['type'] == 'wait'
 
     decision_service.perform(step) ? 'yes' : 'no'
+  end
+
+  def missing_details(step)
+    decision_service.missing_details(step) if step['type'] == 'details'
   end
 
   def decision_service

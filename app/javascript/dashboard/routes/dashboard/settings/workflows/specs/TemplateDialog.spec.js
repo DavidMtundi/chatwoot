@@ -4,10 +4,11 @@ import WorkflowsAPI from 'dashboard/api/workflows';
 import TemplateDialog from '../components/TemplateDialog.vue';
 
 const alert = vi.hoisted(() => vi.fn());
+const dispatch = vi.hoisted(() => vi.fn());
 vi.mock('vue-i18n', () => ({ useI18n: () => ({ t: key => key }) }));
 vi.mock('dashboard/composables', () => ({ useAlert: alert }));
 vi.mock('dashboard/composables/store', () => ({
-  useStore: () => ({ dispatch: vi.fn() }),
+  useStore: () => ({ dispatch }),
   useMapGetter: () =>
     ref([
       { id: 1, name: 'Personal', working_hours_enabled: false },
@@ -99,5 +100,32 @@ describe('TemplateDialog', () => {
     expect(alert).toHaveBeenCalled();
     expect(close).not.toHaveBeenCalled();
     expect(isDisabled(wrapper, 'TURN_ON')).toBe(false);
+  });
+
+  it('creates the label and uses the words and details of the user', async () => {
+    const wrapper = await openTemplate('MISSING_DETAILS');
+    await wrapper.find('input[type="checkbox"]').setValue(true);
+    const words = wrapper.find('textarea');
+
+    await words.setValue(' , ');
+    expect(isDisabled(wrapper, 'TURN_ON')).toBe(true);
+
+    await words.setValue('broken, not working');
+    await button(wrapper, 'TURN_ON').trigger('click');
+    await flushPromises();
+
+    expect(dispatch).toHaveBeenCalledWith(
+      'labels/create',
+      expect.objectContaining({ title: 'details-requested' })
+    );
+    const { steps } = WorkflowsAPI.create.mock.calls[0][0].definition;
+    expect(steps.find(({ type }) => type === 'details').details).toHaveLength(
+      2
+    );
+    expect(
+      steps.some(({ conditions }) =>
+        conditions?.[0].values.includes('not working')
+      )
+    ).toBe(true);
   });
 });

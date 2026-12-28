@@ -23,6 +23,9 @@
       "INBOXES": "Which inboxes should it work in?",
       "NO_INBOXES": "Add an inbox first, then come back to use this template.",
       "HOURS_MISSING": "Set business hours for {inboxes} first. Without them, this inbox always counts as open and nothing is sent.",
+      "WORDS": "Which problems need details?",
+      "WORDS_HELP": "Customers are only asked when their message or email subject contains one of these, separated by commas. All other questions go to your team as usual.",
+      "DETAILS": "Which details do you need?",
       "MESSAGE": "Message customers will receive",
       "NOTE": "Private note your team will see",
       "BACK": "Back",
@@ -67,6 +70,15 @@
           "NAME": "Flag reopened conversations",
           "DESCRIPTION": "Sets high priority and adds a private note when a conversation is reopened or comes back from snooze.",
           "NOTE": "This conversation was opened again. Check what happened before replying."
+        },
+        "MISSING_DETAILS": {
+          "NAME": "Ask for missing details",
+          "DESCRIPTION": "Replies once to ask for what's missing when a customer reports a problem without the details you need. General questions are left alone. Filled in for a university: change it to suit you.",
+          "WORDS": "missing marks, missing grade, missing results, wrong marks, wrong grade, my marks, my results, my grades, my transcript, not registered, unable to register, exam card, fee balance",
+          "FIRST_DETAIL": "Admission number",
+          "SECOND_DETAIL": "Course or unit",
+          "MESSAGE": "Hi {'{{'}contact.name{'}}'},\n\nThank you for your message. To look into this, we need a few more details:\n\n{'{{'}missing_details{'}}'}\n\nPlease reply to this message with them and we'll take it from there.",
+          "NOTE": "We asked for these details a day ago and still don't have all of them:\n\n{'{{'}missing_details{'}}'}"
         }
       }
     },
@@ -98,6 +110,7 @@
       "CONDITION": "If / else",
       "BUSINESS_HOURS": "Within business hours?",
       "REPLIED": "Has someone replied?",
+      "DETAILS": "Do we have the details?",
       "WAIT": "Wait",
       "ACTION": "Do something",
       "API_CALL": "Call an API"
@@ -131,6 +144,13 @@
       "REPLIED_HELP": "Checks for a reply since the workflow started. Place it after a wait to follow up on unanswered messages.",
       "BUSINESS_HOURS_HELP": "The Yes path runs while the inbox is open. An inbox without business hours is always open. Set the hours in the inbox settings.",
       "REMOVE_STEP": "Remove step"
+    },
+    "DETAILS": {
+      "HELP": "Looks for these details in the customer's messages, the email subject and saved custom attributes. The Yes path runs when all of them are found. On the No path, write {variable} in a message or note to list only what is missing.",
+      "EXAMPLES_HELP": "Give examples separated by commas. ABC/1234 finds any 3 letters followed by 4 digits. Words without digits, such as Diploma, are looked for as written.",
+      "NAME": "Detail",
+      "EXAMPLES": "Examples",
+      "ADD": "Add detail"
     },
     "API_CALL": {
       "HELP": "Sends a request to another system. If it fails, the workflow stops and a person takes over.",
@@ -169,6 +189,7 @@
       "ERROR": "The history could not be loaded",
       "MORE": "Load more",
       "API_REPLY": "Show the answer",
+      "MISSING": "Missing: {details}",
       "CONVERSATION": "Conversation #{id}"
     },
     "VALIDATION": {

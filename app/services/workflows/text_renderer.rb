@@ -1,10 +1,11 @@
 # Fills in variables such as {{contact.email}}, {{message.content}} and {{reply.reference}}, where
-# `reply` is what the latest API call of the run answered.
+# `reply` is what the latest API call of the run answered. {{missing_details}} lists what the latest
+# details check did not find.
 class Workflows::TextRenderer
   class MissingValueError < StandardError; end
 
   # Values only a workflow run knows. Every other variable is filled in when a message is created.
-  RUN_VARIABLES = /\{\{\s*(reply|message)\b/
+  RUN_VARIABLES = /\{\{\s*(reply|message|missing_details)\b/
 
   def initialize(run)
     @run = run
@@ -43,16 +44,16 @@ class Workflows::TextRenderer
       'inbox' => InboxDrop.new(@conversation.inbox),
       'account' => AccountDrop.new(@run.account),
       'message' => { 'content' => message&.content },
-      'reply' => latest_reply
-    }
+      'reply' => latest_logged('reply') || {},
+      'missing_details' => latest_logged('missing')&.map { |name| "- #{name}" }&.join("\n")
+    }.compact
   end
 
   def message
     @run.message || @conversation.messages.incoming.last
   end
 
-  def latest_reply
-    entry = @run.log.reverse.find { |log_entry| log_entry.key?('reply') }
-    entry ? entry['reply'] : {}
+  def latest_logged(key)
+    @run.log.reverse.find { |entry| entry.key?(key) }&.fetch(key)
   end
 end

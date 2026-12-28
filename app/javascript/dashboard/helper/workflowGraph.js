@@ -5,6 +5,7 @@ import {
   COLUMN_GAP,
   DECISION_TYPES,
   DEFAULT_WAIT_MINUTES,
+  MAX_DETAILS,
   REPLIED_BY,
   ROW_GAP,
   STEP_TYPES,
@@ -96,6 +97,7 @@ const defaultSettings = (type, eventName) =>
     [STEP_TYPES.CONDITION]: { conditions: defaultConditions(eventName) },
     [STEP_TYPES.BUSINESS_HOURS]: {},
     [STEP_TYPES.REPLIED]: { by: REPLIED_BY.AGENT },
+    [STEP_TYPES.DETAILS]: { details: [{ name: '', value: '' }] },
     [STEP_TYPES.WAIT]: { minutes: DEFAULT_WAIT_MINUTES },
     [STEP_TYPES.ACTION]: { action_name: 'send_message', action_params: [] },
     [STEP_TYPES.API_CALL]: {
@@ -211,6 +213,11 @@ const isIncompleteApiCall = ({ url, headers, fields }) =>
   headers.some(({ name, value }) => !/^[\w-]+$/.test(name) || !value.trim()) ||
   fields.some(({ name }) => !name.trim());
 
+export const areDetailsIncomplete = details =>
+  !details.length ||
+  details.length > MAX_DETAILS ||
+  details.some(({ name, value }) => !name.trim() || !/[\p{L}\d]/u.test(value));
+
 export const isIncomplete = (step, actionTypes) => {
   if (step.type === STEP_TYPES.CONDITION) {
     return (
@@ -220,6 +227,9 @@ export const isIncomplete = (step, actionTypes) => {
   if (step.type === STEP_TYPES.WAIT) return !step.minutes;
   if (step.type === STEP_TYPES.ACTION) {
     return isIncompleteAction(step, actionTypes);
+  }
+  if (step.type === STEP_TYPES.DETAILS) {
+    return areDetailsIncomplete(step.details);
   }
   if (step.type === STEP_TYPES.API_CALL) return isIncompleteApiCall(step);
   return false;

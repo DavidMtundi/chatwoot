@@ -16,8 +16,11 @@ const MINUTES_PER_DAY = 24 * MINUTES_PER_HOUR;
 const URGENT_WORDS = ['urgent', 'asap', 'emergency', 'immediately'];
 const REFUND_WORDS = ['refund', 'cancel', 'money back', 'chargeback'];
 
-// Every template is a single path. `follow` is the output that leads to the next step: decisions
-// use `yes` unless stated otherwise, and their other output ends the workflow.
+// Added when the customer is asked, so nobody is asked twice, and removed once all details are there.
+const DETAILS_LABEL = 'details-requested';
+
+// `follow` is the output that leads to the next step: decisions use `yes` unless stated otherwise.
+// Their other output runs the steps in `otherwise`, or ends the workflow.
 const condition = (attribute_key, filter_operator, values, follow = 'yes') => ({
   type: STEP_TYPES.CONDITION,
   follow,
@@ -53,6 +56,9 @@ const isOpen = () => condition('status', 'equal_to', ['open']);
 
 const hasPriority = priority =>
   condition('priority', 'equal_to', [priority], 'no');
+
+const hasLabel = (label, follow) =>
+  condition('labels', 'equal_to', [label], follow);
 
 const replied = (by, follow) => ({
   type: STEP_TYPES.REPLIED,
@@ -158,28 +164,64 @@ export const WORKFLOW_TEMPLATES = [
       action('add_private_note', note),
     ],
   },
+  {
+    key: 'MISSING_DETAILS',
+    icon: 'i-lucide-clipboard-check',
+    eventName: 'message_created',
+    hasMessage: true,
+    hasNote: true,
+    // The dialog lets the user change the words and details below before turning it on.
+    needsDetails: true,
+    detailExamples: {
+      FIRST_DETAIL: 'ABC/1234/2024',
+      SECOND_DETAIL: 'COMP 101, Bachelor, BSc, Diploma',
+    },
+    label: DETAILS_LABEL,
+    steps: ({ message, note, words, details }) => [
+      {
+        type: STEP_TYPES.DETAILS,
+        follow: 'no',
+        settings: { details },
+        otherwise: [
+          hasLabel(DETAILS_LABEL, 'yes'),
+          action('remove_label', DETAILS_LABEL),
+        ],
+      },
+      hasLabel(DETAILS_LABEL, 'no'),
+      mentions(words),
+      action('add_label', DETAILS_LABEL),
+      action('send_message', message),
+      wait(MINUTES_PER_DAY),
+      hasLabel(DETAILS_LABEL, 'yes'),
+      isOpen(),
+      action('add_private_note', note),
+    ],
+  },
 ];
 
-// Templates always start by checking the inbox, so they never act on one that wasn't chosen.
-export const buildTemplateDefinition = (template, { inboxIds, ...texts }) => {
-  const steps = [
-    condition('inbox_id', 'equal_to', inboxIds),
-    ...template.steps(texts),
-  ];
-  let definition = emptyDefinition();
-  let source = { stepId: TRIGGER_ID, output: 'next' };
+const addSteps = (definition, source, steps, eventName) => {
+  let result = definition;
+  let from = source;
 
-  steps.forEach(({ type, follow = 'yes', settings }) => {
-    const added = addStep(definition, source, {
-      type,
-      eventName: template.eventName,
-    });
-    definition = updateStep(added.definition, added.step.id, settings);
-    source = {
-      stepId: added.step.id,
-      output: isDecision(added.step) ? follow : 'next',
-    };
+  steps.forEach(({ type, follow = 'yes', settings, otherwise = [] }) => {
+    const added = addStep(result, from, { type, eventName });
+    result = updateStep(added.definition, added.step.id, settings);
+    const stepId = added.step.id;
+    if (otherwise.length) {
+      const output = follow === 'yes' ? 'no' : 'yes';
+      result = addSteps(result, { stepId, output }, otherwise, eventName);
+    }
+    from = { stepId, output: isDecision(added.step) ? follow : 'next' };
   });
 
-  return definition;
+  return result;
 };
+
+// Templates always start by checking the inbox, so they never act on one that wasn't chosen.
+export const buildTemplateDefinition = (template, { inboxIds, ...values }) =>
+  addSteps(
+    emptyDefinition(),
+    { stepId: TRIGGER_ID, output: 'next' },
+    [condition('inbox_id', 'equal_to', inboxIds), ...template.steps(values)],
+    template.eventName
+  );

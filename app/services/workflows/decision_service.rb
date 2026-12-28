@@ -1,5 +1,5 @@
 class Workflows::DecisionService
-  TYPES = %w[condition business_hours replied].freeze
+  TYPES = %w[condition business_hours replied details].freeze
 
   def initialize(conversation:, message:, since:)
     @conversation = conversation
@@ -12,7 +12,12 @@ class Workflows::DecisionService
     when 'condition' then condition_set(step).match?(@conversation, @message)
     when 'business_hours' then @conversation.inbox.working_now?
     when 'replied' then replied?(step['by'])
+    when 'details' then missing_details(step).empty?
     end
+  end
+
+  def missing_details(step)
+    Workflows::DetailsCheck.new(@conversation, step['details']).missing
   end
 
   private

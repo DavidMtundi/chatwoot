@@ -51,18 +51,29 @@ class WorkflowDefinitionValidator < ActiveModel::Validator
 
   def validate_step(step)
     case step['type']
-    when 'condition' then validate_conditions(step['conditions'])
-    when 'replied' then validate_replied(step['by'])
+    when *Workflows::DecisionService::TYPES then validate_decision(step)
     when 'wait' then validate_wait(step['minutes'])
     when 'action' then validate_action(step)
     when 'api_call' then validate_api_call(step)
-    when 'business_hours' then nil
     else add_error("has an unknown step type: #{step['type']}")
+    end
+  end
+
+  # A business hours check has no settings to validate.
+  def validate_decision(step)
+    case step['type']
+    when 'condition' then validate_conditions(step['conditions'])
+    when 'replied' then validate_replied(step['by'])
+    when 'details' then validate_details(step['details'])
     end
   end
 
   def validate_replied(sender)
     add_error('has a reply check with an unknown sender') unless REPLIED_BY.include?(sender)
+  end
+
+  def validate_details(details)
+    add_error('has an incomplete details check') unless Workflows::DetailsCheck.valid?(details)
   end
 
   def validate_api_call(step)

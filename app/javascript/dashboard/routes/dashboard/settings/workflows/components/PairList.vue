@@ -6,6 +6,7 @@ import Input from 'dashboard/components-next/input/Input.vue';
 defineProps({
   nameLabel: { type: String, required: true },
   addLabel: { type: String, required: true },
+  valueLabel: { type: String, default: '' },
   // Hides the values, for API keys.
   secret: { type: Boolean, default: false },
 });
@@ -50,8 +51,8 @@ const removePair = index => {
         class="flex-1"
         :type="secret ? 'password' : 'text'"
         :autocomplete="secret ? 'new-password' : 'off'"
-        :placeholder="t('WORKFLOWS.API_CALL.VALUE')"
-        :aria-label="t('WORKFLOWS.API_CALL.VALUE')"
+        :placeholder="valueLabel || t('WORKFLOWS.API_CALL.VALUE')"
+        :aria-label="valueLabel || t('WORKFLOWS.API_CALL.VALUE')"
         @update:model-value="value => updatePair(index, { value })"
       />
       <Button

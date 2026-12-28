@@ -11,6 +11,7 @@ class Workflows::RunService
       case step['type']
       when 'action' then act(step)
       when 'api_call' then call_api(step)
+      when 'details' then check_details(step)
       else decide(step)
       end
     end
@@ -60,6 +61,13 @@ class Workflows::RunService
   def decide(step)
     outcome = decision_service.perform(step) ? 'yes' : 'no'
     advance(step, outcome, step[outcome])
+  end
+
+  # The names are kept in the log for the {{missing_details}} variable.
+  def check_details(step)
+    missing = decision_service.missing_details(step)
+    outcome = missing.empty? ? 'yes' : 'no'
+    advance(step, outcome, step[outcome], missing: missing)
   end
 
   def pause(step)

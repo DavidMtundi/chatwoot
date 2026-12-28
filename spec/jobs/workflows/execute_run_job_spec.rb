@@ -225,6 +225,35 @@ RSpec.describe Workflows::ExecuteRunJob do
     expect(conversation.messages.where(private: true)).to exist
   end
 
+  context 'with a details check' do
+    let(:steps) do
+      details = [{ name: 'Admission number', value: 'ABC/1234/2024' }, { name: 'Course or unit', value: 'COMP 101, Diploma' }]
+      [
+        { id: 'details', type: 'details', details: details, yes: 'resolve', no: 'ask' },
+        { id: 'ask', type: 'action', action_name: 'send_message', action_params: ["Please send:\n{{missing_details}}"] },
+        { id: 'resolve', type: 'action', action_name: 'resolve_conversation' }
+      ]
+    end
+
+    it 'asks only for what is missing' do
+      message.update!(content: 'My marks are missing, I am SCT/0042/2023')
+
+      described_class.perform_now(run)
+
+      expect(outcomes).to eq([%w[details no], %w[ask done]])
+      expect(run.log.first['missing']).to eq(['Course or unit'])
+      expect(conversation.messages.outgoing.last.content).to eq("Please send:\n- Course or unit")
+    end
+
+    it 'follows the Yes branch when everything was given' do
+      message.update!(content: 'My marks for MATH 204 are missing, I am SCT/0042/2023')
+
+      described_class.perform_now(run)
+
+      expect(outcomes).to eq([%w[details yes], %w[resolve done]])
+    end
+  end
+
   context 'with a business hours check' do
     let(:steps) { [{ id: 'hours', type: 'business_hours' }] }
 

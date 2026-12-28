@@ -8,21 +8,30 @@ import {
   WORKFLOW_TEMPLATES,
   buildTemplateDefinition,
 } from 'dashboard/helper/workflowTemplates';
+import { areDetailsIncomplete } from 'dashboard/helper/workflowGraph';
 import WorkflowsAPI from 'dashboard/api/workflows';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Checkbox from 'dashboard/components-next/checkbox/Checkbox.vue';
 import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
 import Icon from 'dashboard/components-next/icon/Icon.vue';
+import TextArea from 'dashboard/components-next/textarea/TextArea.vue';
+import DetailsSettings from './DetailsSettings.vue';
+
+const LABEL_COLOR = '#F5A623';
+const MAX_WORDS_LENGTH = 1000;
 
 const emit = defineEmits(['created', 'customize']);
 
 const { t } = useI18n();
 const store = useStore();
 const inboxes = useMapGetter('inboxes/getInboxes');
+const labels = useMapGetter('labels/getLabels');
 
 const dialogRef = ref(null);
 const selected = ref(null);
 const inboxIds = ref([]);
+const wordList = ref('');
+const details = ref([]);
 const isSaving = ref(false);
 
 const textOf = (template, field) =>
@@ -34,6 +43,20 @@ const message = computed(() =>
 
 const note = computed(() =>
   selected.value?.hasNote ? textOf(selected.value, 'NOTE') : ''
+);
+
+const words = computed(() =>
+  wordList.value
+    .split(',')
+    .map(word => word.trim())
+    .filter(Boolean)
+);
+
+const isFilledIn = computed(
+  () =>
+    inboxIds.value.length > 0 &&
+    (!selected.value?.needsDetails ||
+      (words.value.length > 0 && !areDetailsIncomplete(details.value)))
 );
 
 const inboxesWithoutHours = computed(() =>
@@ -48,12 +71,16 @@ const inboxesWithoutHours = computed(() =>
 );
 
 const canTurnOn = computed(
-  () => inboxIds.value.length > 0 && !inboxesWithoutHours.value.length
+  () => isFilledIn.value && !inboxesWithoutHours.value.length
 );
 
 const selectTemplate = template => {
   selected.value = template;
   inboxIds.value = [];
+  wordList.value = template?.needsDetails ? textOf(template, 'WORDS') : '';
+  details.value = Object.entries(template?.detailExamples || {}).map(
+    ([field, value]) => ({ name: textOf(template, field), value })
+  );
 };
 
 const toggleInbox = id => {
@@ -67,9 +94,22 @@ const open = () => {
   dialogRef.value.open();
 };
 
+// The editor and the conversation sidebar only show labels that exist in the account.
+const createMissingLabel = async () => {
+  const { label } = selected.value;
+  if (!label || labels.value.some(({ title }) => title === label)) return;
+  await store.dispatch('labels/create', {
+    title: label,
+    description: '',
+    color: LABEL_COLOR,
+    show_on_sidebar: true,
+  });
+};
+
 const createWorkflow = async active => {
   isSaving.value = true;
   try {
+    await createMissingLabel();
     const { data } = await WorkflowsAPI.create({
       name: textOf(selected.value, 'NAME'),
       description: textOf(selected.value, 'DESCRIPTION'),
@@ -79,6 +119,8 @@ const createWorkflow = async active => {
         inboxIds: inboxIds.value,
         message: message.value,
         note: note.value,
+        words: words.value,
+        details: details.value,
       }),
     });
     dialogRef.value.close();
@@ -90,7 +132,10 @@ const createWorkflow = async active => {
   }
 };
 
-onMounted(() => store.dispatch('inboxes/get'));
+onMounted(() => {
+  store.dispatch('inboxes/get');
+  store.dispatch('labels/get');
+});
 
 defineExpose({ open });
 </script>
@@ -171,6 +216,26 @@ defineExpose({ open });
         </p>
       </fieldset>
 
+      <template v-if="selected.needsDetails">
+        <div class="flex flex-col gap-2">
+          <TextArea
+            v-model="wordList"
+            :label="t('WORKFLOWS.TEMPLATES.WORDS')"
+            :max-length="MAX_WORDS_LENGTH"
+            auto-height
+          />
+          <p class="mb-0 text-xs text-n-slate-11">
+            {{ t('WORKFLOWS.TEMPLATES.WORDS_HELP') }}
+          </p>
+        </div>
+        <div class="flex flex-col gap-2">
+          <span class="text-sm font-medium text-n-slate-12">
+            {{ t('WORKFLOWS.TEMPLATES.DETAILS') }}
+          </span>
+          <DetailsSettings v-model="details" />
+        </div>
+      </template>
+
       <div v-if="message || note" class="flex flex-col gap-2">
         <span class="text-sm font-medium text-n-slate-12">
           {{
@@ -202,7 +267,7 @@ defineExpose({ open });
           variant="faded"
           color="slate"
           :label="t('WORKFLOWS.TEMPLATES.CUSTOMIZE')"
-          :disabled="!inboxIds.length || isSaving"
+          :disabled="!isFilledIn || isSaving"
           @click="createWorkflow(false)"
         />
         <Button

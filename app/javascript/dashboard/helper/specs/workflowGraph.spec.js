@@ -122,6 +122,19 @@ describe('workflowGraph', () => {
     );
   });
 
+  it('reports details checks without a name or an example', () => {
+    const { step } = add(emptyDefinition(), fromTrigger, 'details');
+    const withDetail = (name, value) => ({
+      ...step,
+      details: [{ name, value }],
+    });
+
+    expect(isIncomplete(step, [])).toBe(true);
+    expect(isIncomplete({ ...step, details: [] }, [])).toBe(true);
+    expect(isIncomplete(withDetail('Course', ' , '), [])).toBe(true);
+    expect(isIncomplete(withDetail('Course', 'BSc'), [])).toBe(false);
+  });
+
   it('reports API calls that still need to be filled in', () => {
     const { step } = add(emptyDefinition(), fromTrigger, 'api_call');
     const filled = { ...step, url: 'https://example.com/{{contact.email}}' };

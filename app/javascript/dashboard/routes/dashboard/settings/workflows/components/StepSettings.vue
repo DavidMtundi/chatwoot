@@ -12,6 +12,7 @@ import {
 } from 'dashboard/helper/automationHelper';
 import { defaultConditions } from 'dashboard/helper/workflowGraph';
 import ApiCallSettings from './ApiCallSettings.vue';
+import DetailsSettings from './DetailsSettings.vue';
 import { MAX_WAIT_MINUTES, REPLIED_BY, STEP_TYPES } from '../constants';
 
 const props = defineProps({
@@ -21,6 +22,8 @@ const props = defineProps({
 });
 
 const emit = defineEmits(['update', 'remove']);
+
+const MISSING_DETAILS = '{{missing_details}}';
 
 const { t } = useI18n();
 const { filterTypes, actionTypes, getActionDropdownValues } = props.options;
@@ -165,6 +168,16 @@ defineExpose({ showErrors });
           {{ t(`WORKFLOWS.REPLIED_BY.${author.toUpperCase()}`) }}
         </option>
       </select>
+    </template>
+
+    <template v-else-if="step.type === STEP_TYPES.DETAILS">
+      <p class="mb-0 text-sm text-n-slate-11">
+        {{ t('WORKFLOWS.DETAILS.HELP', { variable: MISSING_DETAILS }) }}
+      </p>
+      <DetailsSettings
+        :model-value="step.details"
+        @update:model-value="details => emit('update', { details })"
+      />
     </template>
 
     <ApiCallSettings

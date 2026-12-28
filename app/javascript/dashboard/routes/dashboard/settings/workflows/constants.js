@@ -11,6 +11,7 @@ export const STEP_TYPES = {
   CONDITION: 'condition',
   BUSINESS_HOURS: 'business_hours',
   REPLIED: 'replied',
+  DETAILS: 'details',
   WAIT: 'wait',
   ACTION: 'action',
   API_CALL: 'api_call',
@@ -20,6 +21,7 @@ export const STEP_ICONS = {
   [STEP_TYPES.CONDITION]: 'i-lucide-split',
   [STEP_TYPES.BUSINESS_HOURS]: 'i-lucide-calendar-clock',
   [STEP_TYPES.REPLIED]: 'i-lucide-message-circle-question',
+  [STEP_TYPES.DETAILS]: 'i-lucide-clipboard-check',
   [STEP_TYPES.WAIT]: 'i-lucide-timer',
   [STEP_TYPES.ACTION]: 'i-lucide-zap',
   [STEP_TYPES.API_CALL]: 'i-lucide-plug',
@@ -29,6 +31,7 @@ export const DECISION_TYPES = [
   STEP_TYPES.CONDITION,
   STEP_TYPES.BUSINESS_HOURS,
   STEP_TYPES.REPLIED,
+  STEP_TYPES.DETAILS,
 ];
 
 export const REPLIED_BY = { AGENT: 'agent', CUSTOMER: 'customer' };
@@ -37,6 +40,8 @@ export const API_METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'];
 // These carry their data in the address, so they can only send chosen fields.
 export const API_QUERY_METHODS = ['GET', 'DELETE'];
 export const API_DATA = { CONVERSATION: 'conversation', FIELDS: 'fields' };
+
+export const MAX_DETAILS = 10;
 
 export const DEFAULT_WAIT_MINUTES = 60;
 export const MAX_WAIT_MINUTES = 43200; // 30 days

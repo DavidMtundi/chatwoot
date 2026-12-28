@@ -35,6 +35,11 @@ const formatReply = reply =>
       <span v-if="entry.error" class="text-xs text-n-ruby-11">
         {{ entry.error }}
       </span>
+      <span v-if="entry.missing?.length" class="text-xs text-n-slate-11">
+        {{
+          t('WORKFLOWS.HISTORY.MISSING', { details: entry.missing.join(', ') })
+        }}
+      </span>
       <details v-if="entry.reply" class="text-xs text-n-slate-11">
         <summary class="cursor-pointer">
           {{ t('WORKFLOWS.HISTORY.API_REPLY') }}

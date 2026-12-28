@@ -69,6 +69,15 @@ RSpec.describe Workflow do
     ].each { |change| expect(workflow_with(valid.merge(change))).not_to be_valid, "accepted #{change}" }
   end
 
+  it 'only accepts details checks with a name and an example for every detail' do
+    step = { 'id' => 'd', 'type' => 'details', 'details' => [{ 'name' => 'Course', 'value' => 'COMP 101, Diploma' }] }
+
+    expect(workflow_with(step)).to be_valid
+    [nil, [], [{ 'name' => '', 'value' => 'BSc' }], [{ 'name' => 'Course', 'value' => ' , ' }], [{ 'name' => 'Course' }]].each do |details|
+      expect(workflow_with(step.merge('details' => details))).not_to be_valid, "accepted #{details}"
+    end
+  end
+
   it 'cancels waiting runs when it is turned off' do
     workflow = create(:workflow, account: account)
     waiting = create(:workflow_run, workflow: workflow, status: :waiting, resume_at: 1.hour.from_now)
