@@ -176,6 +176,8 @@ export function useWorkflowOptions(eventName) {
         return step.minutes ? formatDelay(step.minutes) : '';
       case STEP_TYPES.ACTION:
         return describeAction(step);
+      case STEP_TYPES.API_CALL:
+        return [step.method, step.url].join(' ');
       default:
         return t('WORKFLOWS.BUSINESS_HOURS_HINT');
     }

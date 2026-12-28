@@ -8,7 +8,11 @@ class Workflows::RunService
     while (step = @definition.step(@run.current_step_id))
       return pause(step) if step['type'] == 'wait'
 
-      step['type'] == 'action' ? act(step) : decide(step)
+      case step['type']
+      when 'action' then act(step)
+      when 'api_call' then call_api(step)
+      else decide(step)
+      end
     end
     @run.completed!
   rescue StandardError => e
@@ -32,8 +36,25 @@ class Workflows::RunService
   private
 
   def act(step)
-    action_service.perform(step['action_name'], step['action_params'])
+    action_service.perform(step['action_name'], action_params(step))
     advance(step, 'done', step['next'])
+  end
+
+  def call_api(step)
+    reply = Workflows::ApiCallService.new(@run, step).perform
+    advance(step, 'done', step['next'], reply: reply)
+  end
+
+  def action_params(step)
+    renderer = Workflows::TextRenderer.new(@run)
+    case step['action_name']
+    when 'send_message', 'add_private_note'
+      step['action_params'].map { |text| renderer.render_message(text) }
+    when 'send_email_to_team'
+      step['action_params'].map { |params| params.merge('message' => renderer.render_message(params['message'])) }
+    else
+      step['action_params']
+    end
   end
 
   def decide(step)
@@ -48,8 +69,8 @@ class Workflows::RunService
     Workflows::ExecuteRunJob.set(wait_until: resume_at).perform_later(@run)
   end
 
-  def advance(step, outcome, next_id)
-    @run.add_log(log_entry(step, outcome))
+  def advance(step, outcome, next_id, details = {})
+    @run.add_log(log_entry(step, outcome).merge(details))
     @run.update!(current_step_id: next_id)
   end
 

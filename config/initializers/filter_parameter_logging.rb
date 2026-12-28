@@ -9,6 +9,9 @@ Rails.application.config.filter_parameters += [
 # Canned response `files` are signed blob ids, which open the file without a session.
 Rails.application.config.filter_parameters += [/\Afiles\z/]
 
+# Headers of workflow API calls carry API keys.
+Rails.application.config.filter_parameters += [/\Aheaders\z/]
+
 # OAuth callback values are short-lived credentials.
 Rails.application.config.filter_parameters += [/\A(?:code|state)\z/]
 

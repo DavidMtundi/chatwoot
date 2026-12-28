@@ -7,6 +7,9 @@ defineProps({
 });
 
 const { t } = useI18n();
+
+const formatReply = reply =>
+  typeof reply === 'string' ? reply : JSON.stringify(reply, null, 2);
 </script>
 
 <template>
@@ -32,6 +35,15 @@ const { t } = useI18n();
       <span v-if="entry.error" class="text-xs text-n-ruby-11">
         {{ entry.error }}
       </span>
+      <details v-if="entry.reply" class="text-xs text-n-slate-11">
+        <summary class="cursor-pointer">
+          {{ t('WORKFLOWS.HISTORY.API_REPLY') }}
+        </summary>
+        <pre
+          class="p-2 mt-1 mb-0 overflow-auto text-xs whitespace-pre-wrap break-words rounded-md max-h-60 bg-n-alpha-2"
+          >{{ formatReply(entry.reply) }}</pre
+        >
+      </details>
     </li>
   </ol>
 </template>

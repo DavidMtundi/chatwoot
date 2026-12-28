@@ -56,6 +56,19 @@ RSpec.describe Workflow do
     expect(condition.call(valid, valid)).not_to be_valid
   end
 
+  it 'rejects incomplete and unsafe API calls' do
+    valid = { 'id' => 'c', 'type' => 'api_call', 'method' => 'POST', 'url' => 'https://example.com/orders/{{contact.email}}',
+              'headers' => [{ 'name' => 'X-Api-Key', 'value' => 'test-key' }], 'data' => 'fields',
+              'fields' => [{ 'name' => 'text', 'value' => '{{message.content}}' }] }
+
+    expect(workflow_with(valid)).to be_valid
+    [
+      { 'method' => 'TRACE' }, { 'data' => 'everything' }, { 'url' => 'file:///etc/passwd' }, { 'url' => 'https://{{message.content}}/orders' },
+      { 'headers' => [{ 'name' => 'X-Api-Key', 'value' => "a\r\nHost: b" }] }, { 'headers' => [{ 'name' => 'X Key', 'value' => 'a' }] },
+      { 'headers' => nil }, { 'fields' => [{ 'name' => '', 'value' => 'a' }] }, { 'fields' => [{ 'name' => 'a', 'value' => '{{message.content' }] }
+    ].each { |change| expect(workflow_with(valid.merge(change))).not_to be_valid, "accepted #{change}" }
+  end
+
   it 'cancels waiting runs when it is turned off' do
     workflow = create(:workflow, account: account)
     waiting = create(:workflow_run, workflow: workflow, status: :waiting, resume_at: 1.hour.from_now)

@@ -11,6 +11,7 @@ import {
   showActionInput,
 } from 'dashboard/helper/automationHelper';
 import { defaultConditions } from 'dashboard/helper/workflowGraph';
+import ApiCallSettings from './ApiCallSettings.vue';
 import { MAX_WAIT_MINUTES, REPLIED_BY, STEP_TYPES } from '../constants';
 
 const props = defineProps({
@@ -165,6 +166,12 @@ defineExpose({ showErrors });
         </option>
       </select>
     </template>
+
+    <ApiCallSettings
+      v-else-if="step.type === STEP_TYPES.API_CALL"
+      :step="step"
+      @update="changes => emit('update', changes)"
+    />
 
     <p v-else class="mb-0 text-sm text-n-slate-11">
       {{ t('WORKFLOWS.SETTINGS.BUSINESS_HOURS_HELP') }}

@@ -1,5 +1,6 @@
 import { mount } from '@vue/test-utils';
 import { computed, nextTick } from 'vue';
+import DropdownMenu from 'dashboard/components-next/dropdown-menu/DropdownMenu.vue';
 import WorkflowCanvas from '../components/WorkflowCanvas.vue';
 
 vi.mock('vue-i18n', () => ({ useI18n: () => ({ t: key => key }) }));
@@ -52,9 +53,12 @@ const dragPortTo = async (port, target) => {
 };
 
 describe('WorkflowCanvas', () => {
+  const scrollIntoView = vi.fn();
   let wrapper;
 
   beforeEach(() => {
+    scrollIntoView.mockClear();
+    Element.prototype.scrollIntoView = scrollIntoView;
     wrapper = mountCanvas();
   });
 
@@ -93,6 +97,9 @@ describe('WorkflowCanvas', () => {
 
   it('adds a step from the port menu', async () => {
     await ports(wrapper)[2].trigger('click');
+    expect(scrollIntoView.mock.contexts).toEqual([
+      wrapper.findComponent(DropdownMenu).element,
+    ]);
     await wrapper
       .findAll('button')
       .find(button => button.text() === 'WORKFLOWS.STEPS.CONDITION')

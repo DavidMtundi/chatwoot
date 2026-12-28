@@ -45,6 +45,7 @@ const DRAG_THRESHOLD = 4;
 
 const { t } = useI18n();
 const plane = useTemplateRef('plane');
+const stepMenu = useTemplateRef('stepMenu');
 const drag = ref(null);
 const wasDragged = ref(false);
 const menuSource = ref(null);
@@ -124,6 +125,15 @@ watch(
     plane.value
       .querySelector(`[data-step-id="${id}"]`)
       ?.scrollIntoView({ block: 'nearest', inline: 'center' });
+  },
+  { flush: 'post' }
+);
+
+// The menu opens below its step, which can be past the visible part of the canvas.
+watch(
+  menuSource,
+  () => {
+    stepMenu.value?.$el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   },
   { flush: 'post' }
 );
@@ -311,6 +321,7 @@ const onAddStep = ({ value }) => {
         }"
       >
         <DropdownMenu
+          ref="stepMenu"
           :menu-items="stepMenuItems"
           class="w-56"
           @action="onAddStep"

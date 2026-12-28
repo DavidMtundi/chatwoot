@@ -21,7 +21,7 @@ class Workflows::TestService
   private
 
   def outcome_for(step)
-    return 'would_run' if step['type'] == 'action'
+    return 'would_run' if %w[action api_call].include?(step['type'])
     return 'would_wait' if step['type'] == 'wait'
 
     decision_service.perform(step) ? 'yes' : 'no'

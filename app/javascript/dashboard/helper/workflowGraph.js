@@ -1,4 +1,5 @@
 import {
+  API_DATA,
   CARD_HEIGHT,
   CARD_WIDTH,
   COLUMN_GAP,
@@ -97,6 +98,13 @@ const defaultSettings = (type, eventName) =>
     [STEP_TYPES.REPLIED]: { by: REPLIED_BY.AGENT },
     [STEP_TYPES.WAIT]: { minutes: DEFAULT_WAIT_MINUTES },
     [STEP_TYPES.ACTION]: { action_name: 'send_message', action_params: [] },
+    [STEP_TYPES.API_CALL]: {
+      method: 'POST',
+      url: '',
+      headers: [],
+      data: API_DATA.FIELDS,
+      fields: [],
+    },
   })[type];
 
 const nextId = ({ steps }) => {
@@ -195,6 +203,14 @@ const isIncompleteAction = (step, actionTypes) => {
   return !params.length || params.some(isBlankParam);
 };
 
+// The server name has to be typed in: variables are only allowed after it.
+const API_URL = /^https?:\/\/[^/?#\s{}]+([/?#].*)?$/;
+
+const isIncompleteApiCall = ({ url, headers, fields }) =>
+  !API_URL.test(url) ||
+  headers.some(({ name, value }) => !/^[\w-]+$/.test(name) || !value.trim()) ||
+  fields.some(({ name }) => !name.trim());
+
 export const isIncomplete = (step, actionTypes) => {
   if (step.type === STEP_TYPES.CONDITION) {
     return (
@@ -205,6 +221,7 @@ export const isIncomplete = (step, actionTypes) => {
   if (step.type === STEP_TYPES.ACTION) {
     return isIncompleteAction(step, actionTypes);
   }
+  if (step.type === STEP_TYPES.API_CALL) return isIncompleteApiCall(step);
   return false;
 };
 

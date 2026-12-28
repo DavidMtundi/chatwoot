@@ -44,7 +44,8 @@
       "BUSINESS_HOURS": "Within business hours?",
       "REPLIED": "Has someone replied?",
       "WAIT": "Wait",
-      "ACTION": "Do something"
+      "ACTION": "Do something",
+      "API_CALL": "Call an API"
     },
     "REPLIED_BY": {
       "AGENT": "A team member replied",
@@ -76,6 +77,28 @@
       "BUSINESS_HOURS_HELP": "The Yes path runs while the inbox is open. An inbox without business hours is always open. Set the hours in the inbox settings.",
       "REMOVE_STEP": "Remove step"
     },
+    "API_CALL": {
+      "HELP": "Sends a request to another system. If it fails, the workflow stops and a person takes over.",
+      "METHOD": "Method",
+      "URL": "Address",
+      "URL_PLACEHOLDER": "https://example.com/refunds",
+      "HEADERS": "Login and headers",
+      "HEADERS_HELP": "For example {name} with the value {value}. All administrators of this account can see these.",
+      "HEADER_NAME": "Header",
+      "ADD_HEADER": "Add header",
+      "DATA": "What to send",
+      "DATA_CONVERSATION": "All conversation details",
+      "DATA_FIELDS": "Only the fields I choose",
+      "FIELDS": "Fields",
+      "FIELDS_HELP": "Type a text or a variable, such as {variables}.",
+      "QUERY_HELP": "This method adds the fields to the end of the address.",
+      "FIELD_NAME": "Field",
+      "ADD_FIELD": "Add field",
+      "VALUE": "Value",
+      "REMOVE": "Remove",
+      "REPLY": "Use the answer",
+      "REPLY_HELP": "Later messages, notes and API calls can use the latest answer. Write {variable} for a value named “{name}”, or {nested} for one inside another. If the value is missing, a person takes over."
+    },
     "TEST": {
       "HELP": "Try this workflow on an existing conversation. Conditions are really checked, but nothing is sent or changed.",
       "CONVERSATION": "Conversation number",
@@ -87,6 +110,7 @@
       "EMPTY": "This workflow has not run yet",
       "ERROR": "The history could not be loaded",
       "MORE": "Load more",
+      "API_REPLY": "Show the answer",
       "CONVERSATION": "Conversation #{id}"
     },
     "VALIDATION": {

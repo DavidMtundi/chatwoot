@@ -122,6 +122,25 @@ describe('workflowGraph', () => {
     );
   });
 
+  it('reports API calls that still need to be filled in', () => {
+    const { step } = add(emptyDefinition(), fromTrigger, 'api_call');
+    const filled = { ...step, url: 'https://example.com/{{contact.email}}' };
+    const pair = (name, value) => [{ name, value }];
+
+    expect(isIncomplete(step, [])).toBe(true);
+    expect(isIncomplete(filled, [])).toBe(false);
+    expect(isIncomplete({ ...step, url: 'https://{{reply}}/a' }, [])).toBe(
+      true
+    );
+    expect(isIncomplete({ ...filled, headers: pair('X-Key', '') }, [])).toBe(
+      true
+    );
+    expect(isIncomplete({ ...filled, fields: pair('', 'a') }, [])).toBe(true);
+    expect(isIncomplete({ ...filled, fields: pair('note', '') }, [])).toBe(
+      false
+    );
+  });
+
   it('drops conditions the trigger does not offer', () => {
     const definition = {
       start: 'a',

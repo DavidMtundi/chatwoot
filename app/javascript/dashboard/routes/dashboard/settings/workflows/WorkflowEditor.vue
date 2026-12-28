@@ -2,6 +2,7 @@
 import { computed, onMounted, ref, useTemplateRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router';
+import { useEventListener } from '@vueuse/core';
 import { useAlert } from 'dashboard/composables';
 import { useAccount } from 'dashboard/composables/useAccount';
 import { useWorkflowOptions } from 'dashboard/composables/useWorkflowOptions';
@@ -55,7 +56,7 @@ const options = useWorkflowOptions(eventName);
 
 const eventLabel = name => t(`WORKFLOWS.EVENTS.${name.toUpperCase()}`);
 const isDirty = computed(
-  () => JSON.stringify(workflow.value) !== savedState.value
+  () => !isLoading.value && JSON.stringify(workflow.value) !== savedState.value
 );
 const selectedStep = computed(() =>
   findStep(workflow.value.definition, selectedId.value)
@@ -187,7 +188,6 @@ onMounted(async () => {
     isLoading.value = false;
   } catch {
     useAlert(t('WORKFLOWS.API.LOAD_ERROR'));
-    markSaved();
     goToList();
   }
 });
@@ -195,6 +195,11 @@ onMounted(async () => {
 onBeforeRouteLeave(() => {
   if (!isDirty.value) return true;
   return leaveDialog.value.showConfirmation();
+});
+
+// Refreshing or closing the tab skips the router, so the browser has to ask instead.
+useEventListener(window, 'beforeunload', event => {
+  if (isDirty.value) event.preventDefault();
 });
 </script>
 
@@ -245,7 +250,7 @@ onBeforeRouteLeave(() => {
           sm
           :label="t('WORKFLOWS.EDITOR.SAVE')"
           :is-loading="isSaving"
-          :disabled="isSaving || isLoading || !isDirty"
+          :disabled="isSaving || !isDirty"
           @click="save"
         />
       </div>

@@ -13,6 +13,7 @@ export const STEP_TYPES = {
   REPLIED: 'replied',
   WAIT: 'wait',
   ACTION: 'action',
+  API_CALL: 'api_call',
 };
 
 export const STEP_ICONS = {
@@ -21,6 +22,7 @@ export const STEP_ICONS = {
   [STEP_TYPES.REPLIED]: 'i-lucide-message-circle-question',
   [STEP_TYPES.WAIT]: 'i-lucide-timer',
   [STEP_TYPES.ACTION]: 'i-lucide-zap',
+  [STEP_TYPES.API_CALL]: 'i-lucide-plug',
 };
 
 export const DECISION_TYPES = [
@@ -30,6 +32,11 @@ export const DECISION_TYPES = [
 ];
 
 export const REPLIED_BY = { AGENT: 'agent', CUSTOMER: 'customer' };
+
+export const API_METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'];
+// These carry their data in the address, so they can only send chosen fields.
+export const API_QUERY_METHODS = ['GET', 'DELETE'];
+export const API_DATA = { CONVERSATION: 'conversation', FIELDS: 'fields' };
 
 export const DEFAULT_WAIT_MINUTES = 60;
 export const MAX_WAIT_MINUTES = 43200; // 30 days
@@ -65,7 +72,7 @@ export const EXCLUDED_CONDITIONS = [
 
 // Canvas geometry, in the pixel units shared by the cards and the SVG connections.
 export const CARD_WIDTH = 240;
-export const CARD_HEIGHT = 72;
+export const CARD_HEIGHT = 88;
 export const COLUMN_GAP = 150;
 export const ROW_GAP = 140;
 export const CANVAS_PADDING = 200;

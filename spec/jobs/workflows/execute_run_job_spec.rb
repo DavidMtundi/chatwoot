@@ -112,6 +112,109 @@ RSpec.describe Workflows::ExecuteRunJob do
     end
   end
 
+  context 'with an API call' do
+    let(:url) { 'https://api.example.com/refunds' }
+    let(:api_call) do
+      { id: 'call', type: 'api_call', method: 'POST', url: url, data: 'fields', next: 'reply',
+        headers: [{ name: 'X-Api-Key', value: 'test-key' }],
+        fields: [{ name: 'email', value: '{{contact.email}}' }, { name: 'text', value: '{{message.content}}' }] }
+    end
+    let(:reply_text) { 'Your reference is {{reply.refund.reference}}' }
+    let(:steps) { [api_call, { id: 'reply', type: 'action', action_name: 'send_message', action_params: [reply_text] }] }
+
+    before do
+      allow(Resolv).to receive(:getaddresses).and_call_original
+      allow(Resolv).to receive(:getaddresses).with('api.example.com').and_return(['93.184.216.34'])
+    end
+
+    it 'sends the chosen fields and uses the answer in a later message' do
+      request = stub_request(:post, url)
+                .with(headers: { 'X-Api-Key' => 'test-key', 'Content-Type' => 'application/json' },
+                      body: { email: conversation.contact.email, text: 'What are the fees?' }.to_json)
+                .to_return(status: 201, body: { refund: { reference: 'REF_123' } }.to_json)
+
+      described_class.perform_now(run)
+
+      expect(request).to have_been_requested.once
+      expect(run.reload).to be_completed
+      expect(run.log.first).to include('outcome' => 'done', 'reply' => { 'refund' => { 'reference' => 'REF_123' } })
+      expect(conversation.messages.outgoing.last.content).to eq('Your reference is REF_123')
+    end
+
+    it 'sends all conversation details when asked to' do
+      api_call[:data] = 'conversation'
+      request = stub_request(:post, url)
+                .with(body: hash_including('id' => conversation.display_id, 'event' => 'workflow.message_created'))
+                .to_return(body: { refund: { reference: 'REF' } }.to_json)
+
+      described_class.perform_now(run)
+
+      expect(request).to have_been_requested
+    end
+
+    it 'puts escaped values in the address of a GET request' do
+      message.update!(content: 'a&b=/c')
+      api_call.merge!(method: 'GET', url: "#{url}/{{message.content}}?v=1", fields: [{ name: 'text', value: '{{message.content}}' }])
+      request = stub_request(:get, "#{url}/a%26b%3D%2Fc?v=1&text=a%26b%3D%2Fc").to_return(body: { refund: { reference: 'REF' } }.to_json)
+
+      described_class.perform_now(run)
+
+      expect(request).to have_been_requested
+      expect(run.reload).to be_completed
+    end
+
+    it 'stops and hands over when the API answers with an error' do
+      stub_request(:post, url).to_return(status: [500, 'Internal Server Error'])
+
+      described_class.perform_now(run)
+
+      expect(run.reload).to be_failed
+      expect(run.log.last).to include('step_id' => 'call', 'outcome' => 'failed', 'error' => '500 Internal Server Error')
+      expect(conversation.reload).to be_open
+      expect(conversation.messages.where(private: true).last.content).to include(workflow.name)
+      expect(conversation.messages.outgoing.where(private: false)).to be_empty
+    end
+
+    it 'does not call private addresses' do
+      allow(Resolv).to receive(:getaddresses).with('api.example.com').and_return(['10.0.0.1'])
+
+      described_class.perform_now(run)
+
+      expect(run.reload).to be_failed
+      expect(a_request(:post, url)).not_to have_been_made
+    end
+
+    it 'hands over instead of sending a message with a missing value' do
+      stub_request(:post, url).to_return(body: '{}')
+
+      described_class.perform_now(run)
+
+      expect(run.reload).to be_failed
+      expect(run.log.last).to include('step_id' => 'reply', 'outcome' => 'failed')
+      expect(conversation.messages.outgoing.where(private: false)).to be_empty
+    end
+
+    it 'does not fill in variables that arrive in the answer' do
+      stub_request(:post, url).to_return(body: { refund: { reference: '{{contact.email}}' } }.to_json)
+
+      described_class.perform_now(run)
+
+      expect(conversation.messages.outgoing.last.content).not_to include(conversation.contact.email)
+    end
+
+    it 'keeps the answer over a wait' do
+      stub_request(:post, url).to_return(body: { refund: { reference: 'REF' } }.to_json)
+      steps.first[:next] = 'wait'
+      steps << { id: 'wait', type: 'wait', minutes: 60, next: 'reply' }
+      described_class.perform_now(run)
+
+      travel 61.minutes
+      described_class.perform_now(run)
+
+      expect(conversation.messages.outgoing.last.content).to eq('Your reference is REF')
+    end
+  end
+
   it 'stops instead of taking the No branch when a condition is no longer supported' do
     run.definition['steps'][0]['conditions'][0]['attribute_key'] = 'deleted_attribute'
     run.save!

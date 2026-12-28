@@ -18,9 +18,10 @@ const { t } = useI18n();
 </script>
 
 <template>
+  <!-- The bottom padding keeps the text clear of the output buttons on the card's lower edge. -->
   <button
     type="button"
-    class="absolute flex items-center gap-3 px-3 text-start rounded-xl bg-n-solid-2 outline outline-1 shadow-sm select-none touch-none cursor-grab active:cursor-grabbing"
+    class="absolute flex items-center gap-3 px-3 pb-3 text-start rounded-xl bg-n-solid-2 outline outline-1 shadow-sm select-none touch-none cursor-grab active:cursor-grabbing"
     :class="{
       'outline-2 outline-n-brand': selected,
       'outline-n-ruby-8': !selected && (incomplete || outcome === 'failed'),
