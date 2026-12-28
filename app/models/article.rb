@@ -38,6 +38,7 @@ class Article < ApplicationRecord
   include PgSearch::Model
   include LlmFormattable
   include ArticleEventDispatcher
+  include ArticleKnowledge
   include ArticleVersionable
 
   has_many :associated_articles,
@@ -46,11 +47,8 @@ class Article < ApplicationRecord
            dependent: :nullify,
            inverse_of: 'root_article'
 
-  belongs_to :root_article,
-             class_name: :Article,
-             foreign_key: :associated_article_id,
-             inverse_of: :associated_articles,
-             optional: true
+  belongs_to :root_article, class_name: :Article, foreign_key: :associated_article_id,
+                            inverse_of: :associated_articles, optional: true
   belongs_to :account
   belongs_to :category, optional: true
   belongs_to :portal

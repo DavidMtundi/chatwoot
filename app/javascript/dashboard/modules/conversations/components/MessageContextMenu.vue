@@ -4,6 +4,8 @@ import { mapGetters } from 'vuex';
 import { useMessageFormatter } from 'shared/composables/useMessageFormatter';
 import ContextMenu from 'dashboard/components/ui/ContextMenu.vue';
 import AddCannedModal from 'dashboard/routes/dashboard/settings/canned/CannedResponseDialog.vue';
+import AnswerDialog from 'dashboard/routes/dashboard/settings/knowledge/components/AnswerDialog.vue';
+import { questionBefore } from 'dashboard/helper/knowledgeHelper';
 import { useSnakeCase } from 'dashboard/composables/useTransformKeys';
 import { copyTextToClipboard } from 'shared/helpers/clipboard';
 import { parseAPIErrorResponse } from 'dashboard/store/utils/api';
@@ -20,6 +22,7 @@ import ReportCaptainMessageDialog from './ReportCaptainMessageDialog.vue';
 export default {
   components: {
     AddCannedModal,
+    AnswerDialog,
     MenuItem,
     ContextMenu,
     NextButton,
@@ -59,6 +62,7 @@ export default {
     return {
       isCannedResponseModalOpen: false,
       showDeleteModal: false,
+      answerToSave: null,
     };
   },
   computed: {
@@ -66,7 +70,14 @@ export default {
       getAccount: 'accounts/getAccount',
       currentAccountId: 'getCurrentAccountId',
       getUISettings: 'getUISettings',
+      currentChat: 'getSelectedChat',
+      currentRole: 'getCurrentRole',
     }),
+    canSaveAsAnswer() {
+      return (
+        this.enabledOptions.saveAsAnswer && this.currentRole === 'administrator'
+      );
+    },
     plainTextContent() {
       return this.getPlainText(this.messageContent);
     },
@@ -112,6 +123,16 @@ export default {
     },
     hideCannedResponseModal() {
       this.isCannedResponseModalOpen = false;
+      this.handleClose();
+    },
+    openAnswerDialog() {
+      this.answerToSave = {
+        question: questionBefore(
+          this.currentChat.messages ?? [],
+          this.messageId
+        ),
+        answer: this.messageContent,
+      };
       this.handleClose();
     },
     handleOpen(e) {
@@ -178,6 +199,11 @@ export default {
       v-if="isCannedResponseModalOpen && enabledOptions['cannedResponse']"
       :canned-response="{ content: plainTextContent }"
       @close="hideCannedResponseModal"
+    />
+    <AnswerDialog
+      v-if="answerToSave"
+      :answer="answerToSave"
+      @close="answerToSave = null"
     />
     <!-- Confirm Deletion -->
     <woot-delete-modal
@@ -261,6 +287,15 @@ export default {
           }"
           variant="icon"
           @click.stop="showCannedResponseModal"
+        />
+        <MenuItem
+          v-if="canSaveAsAnswer"
+          :option="{
+            icon: 'book',
+            label: $t('CONVERSATION.CONTEXT_MENU.SAVE_AS_ANSWER'),
+          }"
+          variant="icon"
+          @click.stop="openAnswerDialog"
         />
         <hr v-if="enabledOptions['report']" />
         <MenuItem

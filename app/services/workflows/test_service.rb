@@ -12,7 +12,7 @@ class Workflows::TestService
     step_id = @definition.start_id
     while (step = @definition.step(step_id))
       outcome = outcome_for(step)
-      log << { step_id: step['id'], type: step['type'], action_name: step['action_name'], outcome: outcome, missing: missing_details(step) }.compact
+      log << { step_id: step['id'], type: step['type'], action_name: step['action_name'], outcome: outcome, **findings(step) }.compact
       step_id = Workflows::DecisionService::TYPES.include?(step['type']) ? step[outcome] : step['next']
     end
     log
@@ -21,14 +21,19 @@ class Workflows::TestService
   private
 
   def outcome_for(step)
+    return 'not_sent' if step['action_name'] == 'send_message' && !@conversation.automatic_replies_allowed?
     return 'would_run' if %w[action api_call].include?(step['type'])
     return 'would_wait' if step['type'] == 'wait'
 
     decision_service.perform(step) ? 'yes' : 'no'
   end
 
-  def missing_details(step)
-    decision_service.missing_details(step) if step['type'] == 'details'
+  def findings(step)
+    case step['type']
+    when 'details' then { missing: decision_service.missing_details(step) }
+    when 'answer' then { answer: decision_service.found_answer(step) }
+    else {}
+    end
   end
 
   def decision_service

@@ -923,6 +923,12 @@ const menuItems = computed(() => {
           to: accountScopedRoute('workflows_list'),
         },
         {
+          name: 'Settings Knowledge',
+          label: t('SIDEBAR.KNOWLEDGE'),
+          icon: 'i-lucide-book-open-check',
+          to: accountScopedRoute('knowledge_list'),
+        },
+        {
           name: 'Settings Agent Bots',
           label: t('SIDEBAR.AGENT_BOTS'),
           icon: 'i-lucide-bot',

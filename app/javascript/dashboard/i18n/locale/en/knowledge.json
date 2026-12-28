@@ -1,0 +1,47 @@
+{
+  "KNOWLEDGE": {
+    "HEADER": "Knowledge",
+    "DESCRIPTION": "Answer a question once and let workflows send that answer to the next customer who asks. Published Help Center articles are searched too.",
+    "LIST": {
+      "ADD": "Add answer",
+      "SEARCH": "Search answers",
+      "QUESTION": "Question",
+      "LOADING": "Loading answers",
+      "EMPTY": "No saved answers yet",
+      "NO_RESULTS": "No answers match your search",
+      "EDIT": "Edit",
+      "DELETE": "Delete"
+    },
+    "TRY": {
+      "TITLE": "Try a question",
+      "HELP": "Write what a customer might send. Nothing is sent.",
+      "PLACEHOLDER": "How much are the fees?",
+      "ACTION": "Find answer",
+      "FOUND": "A workflow would answer:",
+      "NOT_FOUND": "No clear answer, so this would be left for your team. Add an answer, or add this wording to an existing one."
+    },
+    "FORM": {
+      "ADD_TITLE": "Add answer",
+      "EDIT_TITLE": "Edit answer",
+      "QUESTION": "Question",
+      "QUESTION_PLACEHOLDER": "How do I get my admission letter?",
+      "VARIATIONS": "Other ways customers ask this (one per line)",
+      "VARIATIONS_PLACEHOLDER": "Where can I download my admission letter?",
+      "ANSWER": "Answer",
+      "ANSWER_HELP": "This can be sent to any customer. Leave out names and anything meant for one person.",
+      "SAVE": "Save",
+      "CANCEL": "Cancel"
+    },
+    "DELETE": {
+      "TITLE": "Delete answer",
+      "MESSAGE": "Workflows will stop sending this answer:",
+      "CONFIRM": "Delete",
+      "CANCEL": "Keep"
+    },
+    "API": {
+      "SAVED": "Answer saved",
+      "DELETED": "Answer deleted",
+      "LOAD_ERROR": "The answers could not be loaded"
+    }
+  }
+}

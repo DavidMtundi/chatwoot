@@ -65,6 +65,7 @@ class WorkflowDefinitionValidator < ActiveModel::Validator
     when 'condition' then validate_conditions(step['conditions'])
     when 'replied' then validate_replied(step['by'])
     when 'details' then validate_details(step['details'])
+    when 'answer' then validate_answer(step['match'])
     end
   end
 
@@ -74,6 +75,10 @@ class WorkflowDefinitionValidator < ActiveModel::Validator
 
   def validate_details(details)
     add_error('has an incomplete details check') unless Workflows::DetailsCheck.valid?(details)
+  end
+
+  def validate_answer(match)
+    add_error('has an answer check with an unknown match setting') unless Knowledge::AnswerFinder::MATCHES.key?(match)
   end
 
   def validate_api_call(step)

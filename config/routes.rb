@@ -180,6 +180,9 @@ Rails.application.routes.draw do
           resources :automation_rules, only: [:index, :create, :show, :update, :destroy] do
             post :clone
           end
+          resources :knowledge_answers, only: [:index, :create, :update, :destroy] do
+            post :search, on: :collection
+          end
           resources :workflows, only: [:index, :create, :show, :update, :destroy] do
             post :test, on: :collection
             member do

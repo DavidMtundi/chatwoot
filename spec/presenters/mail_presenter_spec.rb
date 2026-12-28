@@ -92,7 +92,8 @@ RSpec.describe MailPresenter do
                                 :subject,
                                 :text_content,
                                 :to,
-                                :auto_reply
+                                :auto_reply,
+                                :bulk
                               ])
       expect(data[:content_type]).to include('multipart/alternative')
       expect(data[:date].to_s).to eq('2020-04-20T04:20:20-04:00')
@@ -186,6 +187,14 @@ RSpec.describe MailPresenter do
 
         expect(described_class.new(mail).auto_reply?).to be(true)
       end
+    end
+
+    it 'detects mass mail but not customer emails that came through a Google Group' do
+      newsletter = Mail.new("From: news@shop.com\nList-Unsubscribe: <https://shop.com/u>\n\nSale")
+      precedence = Mail.new("From: news@shop.com\nPrecedence: bulk\n\nSale")
+      group = Mail.new("From: ann@example.com\nPrecedence: list\nX-Google-Group-Id: 1\nList-Unsubscribe: <https://groups.google.com/u>\n\nHi")
+
+      expect([newsletter, precedence, group, mail].map { |email| described_class.new(email).bulk? }).to eq([true, true, false, false])
     end
 
     it 'give email from in downcased format' do

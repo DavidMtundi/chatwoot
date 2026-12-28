@@ -434,6 +434,8 @@ const contextMenuEnabledOptions = computed(() => {
       !isFailedOrProcessing &&
       !isMessageDeleted.value,
     cannedResponse: isOutgoing && hasText && !isMessageDeleted.value,
+    saveAsAnswer:
+      isOutgoing && !props.private && hasText && !isMessageDeleted.value,
     copyLink: !isFailedOrProcessing,
     translate:
       !isFailedOrProcessing &&

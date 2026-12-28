@@ -71,6 +71,11 @@
           "DESCRIPTION": "Sets high priority and adds a private note when a conversation is reopened or comes back from snooze.",
           "NOTE": "This conversation was opened again. Check what happened before replying."
         },
+        "ANSWER_QUESTIONS": {
+          "NAME": "Answer common questions",
+          "DESCRIPTION": "Replies with your saved answer or Help Center article when a customer asks something you've already answered. Everything else is left for your team.",
+          "MESSAGE": "Hi {'{{'}contact.name{'}}'},\n\n{'{{'}answer{'}}'}\n\nIf this doesn't answer your question, reply to this message and our team will help."
+        },
         "MISSING_DETAILS": {
           "NAME": "Ask for missing details",
           "DESCRIPTION": "Replies once to ask for what's missing when a customer reports a problem without the details you need. General questions are left alone. Filled in for a university: change it to suit you.",
@@ -111,6 +116,7 @@
       "BUSINESS_HOURS": "Within business hours?",
       "REPLIED": "Has someone replied?",
       "DETAILS": "Do we have the details?",
+      "ANSWER": "Do we have an answer?",
       "WAIT": "Wait",
       "ACTION": "Do something",
       "API_CALL": "Call an API"
@@ -126,7 +132,8 @@
       "WAITING": "Waited",
       "FAILED": "Failed",
       "WOULD_RUN": "Would run",
-      "WOULD_WAIT": "Would wait"
+      "WOULD_WAIT": "Would wait",
+      "NOT_SENT": "Not sent"
     },
     "STATUSES": {
       "QUEUED": "Starting",
@@ -151,6 +158,11 @@
       "NAME": "Detail",
       "EXAMPLES": "Examples",
       "ADD": "Add detail"
+    },
+    "ANSWER": {
+      "HELP": "Looks for the customer's question in your saved answers and published Help Center articles. The Yes path runs only when every question in the message has a clear answer. On that path, write {variable} in a message to send it.",
+      "CLOSE": "Only close matches (safest)",
+      "SIMILAR": "Also similar questions"
     },
     "API_CALL": {
       "HELP": "Sends a request to another system. If it fails, the workflow stops and a person takes over.",
@@ -190,7 +202,9 @@
       "MORE": "Load more",
       "API_REPLY": "Show the answer",
       "MISSING": "Missing: {details}",
-      "CONVERSATION": "Conversation #{id}"
+      "CONVERSATION": "Conversation #{id}",
+      "ANSWER": "Answer found: {answer}",
+      "NOT_SENT": "The sender is a no-reply address or a newsletter."
     },
     "VALIDATION": {
       "NAME": "Give the workflow a name first",

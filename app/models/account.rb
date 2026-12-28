@@ -61,6 +61,7 @@ class Account < ApplicationRecord
   store_accessor :settings, :reporting_timezone, :enforce_mfa
   store_accessor :settings, :keep_pending_on_bot_failure, :copilot_classic_layout
   include AccountCaptainAutoResolve
+  include AccountWorkflows
 
   has_many :account_users, dependent: :destroy_async
   has_many :agent_bot_inboxes, dependent: :destroy_async
@@ -70,7 +71,6 @@ class Account < ApplicationRecord
   has_many :assignment_policies, dependent: :destroy_async
   has_many :automation_rules, dependent: :destroy_async
   has_many :automation_rule_pending_executions, dependent: :delete_all
-  has_many :workflows, dependent: :destroy_async
   has_many :macros, dependent: :destroy_async
   has_many :campaigns, dependent: :destroy_async
   has_many :canned_responses, dependent: :destroy_async

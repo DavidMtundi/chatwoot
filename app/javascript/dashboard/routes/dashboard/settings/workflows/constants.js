@@ -12,6 +12,7 @@ export const STEP_TYPES = {
   BUSINESS_HOURS: 'business_hours',
   REPLIED: 'replied',
   DETAILS: 'details',
+  ANSWER: 'answer',
   WAIT: 'wait',
   ACTION: 'action',
   API_CALL: 'api_call',
@@ -22,6 +23,7 @@ export const STEP_ICONS = {
   [STEP_TYPES.BUSINESS_HOURS]: 'i-lucide-calendar-clock',
   [STEP_TYPES.REPLIED]: 'i-lucide-message-circle-question',
   [STEP_TYPES.DETAILS]: 'i-lucide-clipboard-check',
+  [STEP_TYPES.ANSWER]: 'i-lucide-book-open-check',
   [STEP_TYPES.WAIT]: 'i-lucide-timer',
   [STEP_TYPES.ACTION]: 'i-lucide-zap',
   [STEP_TYPES.API_CALL]: 'i-lucide-plug',
@@ -32,9 +34,13 @@ export const DECISION_TYPES = [
   STEP_TYPES.BUSINESS_HOURS,
   STEP_TYPES.REPLIED,
   STEP_TYPES.DETAILS,
+  STEP_TYPES.ANSWER,
 ];
 
 export const REPLIED_BY = { AGENT: 'agent', CUSTOMER: 'customer' };
+
+// How alike a question and a saved one must be.
+export const ANSWER_MATCHES = { CLOSE: 'close', SIMILAR: 'similar' };
 
 export const API_METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'];
 // These carry their data in the address, so they can only send chosen fields.

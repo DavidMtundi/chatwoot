@@ -13,7 +13,12 @@ import {
 import { defaultConditions } from 'dashboard/helper/workflowGraph';
 import ApiCallSettings from './ApiCallSettings.vue';
 import DetailsSettings from './DetailsSettings.vue';
-import { MAX_WAIT_MINUTES, REPLIED_BY, STEP_TYPES } from '../constants';
+import {
+  ANSWER_MATCHES,
+  MAX_WAIT_MINUTES,
+  REPLIED_BY,
+  STEP_TYPES,
+} from '../constants';
 
 const props = defineProps({
   step: { type: Object, required: true },
@@ -24,6 +29,7 @@ const props = defineProps({
 const emit = defineEmits(['update', 'remove']);
 
 const MISSING_DETAILS = '{{missing_details}}';
+const ANSWER = '{{answer}}';
 
 const { t } = useI18n();
 const { filterTypes, actionTypes, getActionDropdownValues } = props.options;
@@ -178,6 +184,21 @@ defineExpose({ showErrors });
         :model-value="step.details"
         @update:model-value="details => emit('update', { details })"
       />
+    </template>
+
+    <template v-else-if="step.type === STEP_TYPES.ANSWER">
+      <p class="mb-0 text-sm text-n-slate-11">
+        {{ t('WORKFLOWS.ANSWER.HELP', { variable: ANSWER }) }}
+      </p>
+      <select
+        :value="step.match"
+        class="mb-0"
+        @change="emit('update', { match: $event.target.value })"
+      >
+        <option v-for="match in ANSWER_MATCHES" :key="match" :value="match">
+          {{ t(`WORKFLOWS.ANSWER.${match.toUpperCase()}`) }}
+        </option>
+      </select>
     </template>
 
     <ApiCallSettings

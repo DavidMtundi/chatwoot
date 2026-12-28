@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_26_172241) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_28_192219) do
   # These extensions should be enabled to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -1495,6 +1495,32 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_26_172241) do
     t.datetime "updated_at", null: false
     t.jsonb "settings", default: {}
     t.text "shopify_refresh_token"
+  end
+
+  create_table "knowledge_answers", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "created_by_id"
+    t.string "question", null: false
+    t.string "variations", default: [], null: false, array: true
+    t.text "answer", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "question"], name: "index_knowledge_answers_on_account_id_and_question", unique: true
+    t.index ["created_by_id"], name: "index_knowledge_answers_on_created_by_id"
+  end
+
+  create_table "knowledge_passages", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.string "source_type", null: false
+    t.bigint "source_id", null: false
+    t.string "phrase", null: false
+    t.text "content", null: false
+    t.string "terms", default: [], null: false, array: true
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_knowledge_passages_on_account_id"
+    t.index ["source_type", "source_id"], name: "index_knowledge_passages_on_source"
+    t.index ["terms"], name: "index_knowledge_passages_on_terms", using: :gin
   end
 
   create_table "labels", force: :cascade do |t|

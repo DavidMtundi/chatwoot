@@ -174,6 +174,8 @@ export function useWorkflowOptions(eventName) {
         return t(`WORKFLOWS.REPLIED_BY.${step.by.toUpperCase()}`);
       case STEP_TYPES.DETAILS:
         return step.details.map(({ name }) => name).join(', ');
+      case STEP_TYPES.ANSWER:
+        return t(`WORKFLOWS.ANSWER.${step.match.toUpperCase()}`);
       case STEP_TYPES.WAIT:
         return step.minutes ? formatDelay(step.minutes) : '';
       case STEP_TYPES.ACTION:

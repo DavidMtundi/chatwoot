@@ -1,4 +1,5 @@
 import {
+  ANSWER_MATCHES,
   API_DATA,
   CARD_HEIGHT,
   CARD_WIDTH,
@@ -98,6 +99,7 @@ const defaultSettings = (type, eventName) =>
     [STEP_TYPES.BUSINESS_HOURS]: {},
     [STEP_TYPES.REPLIED]: { by: REPLIED_BY.AGENT },
     [STEP_TYPES.DETAILS]: { details: [{ name: '', value: '' }] },
+    [STEP_TYPES.ANSWER]: { match: ANSWER_MATCHES.CLOSE },
     [STEP_TYPES.WAIT]: { minutes: DEFAULT_WAIT_MINUTES },
     [STEP_TYPES.ACTION]: { action_name: 'send_message', action_params: [] },
     [STEP_TYPES.API_CALL]: {

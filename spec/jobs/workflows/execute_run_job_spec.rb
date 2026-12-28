@@ -40,6 +40,17 @@ RSpec.describe Workflows::ExecuteRunJob do
     expect(conversation.reload).to be_resolved
   end
 
+  it 'does not message no-reply senders but still runs the other steps' do
+    conversation.update!(inbox: create(:channel_email, account: account).inbox)
+    conversation.contact.update!(email: 'no-reply@example.com')
+
+    described_class.perform_now(run)
+
+    expect(outcomes).to eq([%w[check yes], %w[label done], %w[reply not_sent]])
+    expect(conversation.reload.label_list).to eq(['fees'])
+    expect(conversation.messages.outgoing).to be_empty
+  end
+
   it 'does not run the same run twice' do
     2.times { described_class.perform_now(run) }
 
@@ -251,6 +262,37 @@ RSpec.describe Workflows::ExecuteRunJob do
       described_class.perform_now(run)
 
       expect(outcomes).to eq([%w[details yes], %w[resolve done]])
+    end
+  end
+
+  context 'with an answer check' do
+    let(:steps) do
+      [
+        { id: 'answer', type: 'answer', match: 'close', yes: 'send', no: 'note' },
+        { id: 'send', type: 'action', action_name: 'send_message', action_params: ["Hi {{contact.name}},\n\n{{answer}}"] },
+        { id: 'note', type: 'action', action_name: 'add_private_note', action_params: ['No saved answer'] }
+      ]
+    end
+
+    before { create(:knowledge_answer, account: conversation.account, question: 'What are the fees?', answer: 'Fees are {{500}}.') }
+
+    it 'sends the answer that was found' do
+      message.update!(content: 'How much are the fees?')
+      conversation.contact.update!(name: 'Mary')
+
+      described_class.perform_now(run)
+
+      expect(outcomes).to eq([%w[answer yes], %w[send done]])
+      expect(conversation.messages.outgoing.last.content).to eq("Hi Mary,\n\nFees are { {500}}.")
+    end
+
+    it 'follows the No branch when there is none' do
+      message.update!(content: 'Do you have a library?')
+
+      described_class.perform_now(run)
+
+      expect(outcomes).to eq([%w[answer no], %w[note done]])
+      expect(run.log.first).not_to have_key('answer')
     end
   end
 

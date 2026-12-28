@@ -3,6 +3,7 @@ class MessageTemplates::Template::AutoResolve
 
   def perform
     return if conversation.account.auto_resolve_message.blank?
+    return unless conversation.automatic_replies_allowed?
 
     if within_messaging_window?
       conversation.messages.create!(auto_resolve_message_params)

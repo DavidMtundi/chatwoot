@@ -8,12 +8,7 @@ class Workflows::RunService
     while (step = @definition.step(@run.current_step_id))
       return pause(step) if step['type'] == 'wait'
 
-      case step['type']
-      when 'action' then act(step)
-      when 'api_call' then call_api(step)
-      when 'details' then check_details(step)
-      else decide(step)
-      end
+      run_step(step)
     end
     @run.completed!
   rescue StandardError => e
@@ -36,7 +31,19 @@ class Workflows::RunService
 
   private
 
+  def run_step(step)
+    case step['type']
+    when 'action' then act(step)
+    when 'api_call' then call_api(step)
+    when 'details' then check_details(step)
+    when 'answer' then find_answer(step)
+    else decide(step)
+    end
+  end
+
   def act(step)
+    return advance(step, 'not_sent', step['next']) if step['action_name'] == 'send_message' && !@run.conversation.automatic_replies_allowed?
+
     action_service.perform(step['action_name'], action_params(step))
     advance(step, 'done', step['next'])
   end
@@ -68,6 +75,13 @@ class Workflows::RunService
     missing = decision_service.missing_details(step)
     outcome = missing.empty? ? 'yes' : 'no'
     advance(step, outcome, step[outcome], missing: missing)
+  end
+
+  # The answer is kept in the log for the {{answer}} variable.
+  def find_answer(step)
+    answer = decision_service.found_answer(step)
+    outcome = answer ? 'yes' : 'no'
+    advance(step, outcome, step[outcome], { answer: answer }.compact)
   end
 
   def pause(step)

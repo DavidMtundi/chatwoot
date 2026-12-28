@@ -78,6 +78,14 @@ RSpec.describe Workflow do
     end
   end
 
+  it 'only accepts answer checks with a known match setting' do
+    step = { 'id' => 'a', 'type' => 'answer', 'match' => 'similar' }
+
+    expect(workflow_with(step)).to be_valid
+    expect(workflow_with(step.merge('match' => 'any'))).not_to be_valid
+    expect(workflow_with(step.except('match'))).not_to be_valid
+  end
+
   it 'cancels waiting runs when it is turned off' do
     workflow = create(:workflow, account: account)
     waiting = create(:workflow_run, workflow: workflow, status: :waiting, resume_at: 1.hour.from_now)

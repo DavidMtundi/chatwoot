@@ -1,4 +1,5 @@
 import {
+  ANSWER_MATCHES,
   REPLIED_BY,
   STEP_TYPES,
   TRIGGER_ID,
@@ -18,6 +19,7 @@ const REFUND_WORDS = ['refund', 'cancel', 'money back', 'chargeback'];
 
 // Added when the customer is asked, so nobody is asked twice, and removed once all details are there.
 const DETAILS_LABEL = 'details-requested';
+const ANSWERED_LABEL = 'auto-answered';
 
 // `follow` is the output that leads to the next step: decisions use `yes` unless stated otherwise.
 // Their other output runs the steps in `otherwise`, or ends the workflow.
@@ -162,6 +164,22 @@ export const WORKFLOW_TEMPLATES = [
     steps: ({ note }) => [
       action('change_priority', 'high'),
       action('add_private_note', note),
+    ],
+  },
+  {
+    key: 'ANSWER_QUESTIONS',
+    icon: 'i-lucide-book-open-check',
+    eventName: 'message_created',
+    hasMessage: true,
+    label: ANSWERED_LABEL,
+    steps: ({ message }) => [
+      {
+        type: STEP_TYPES.ANSWER,
+        settings: { match: ANSWER_MATCHES.CLOSE },
+      },
+      action('send_message', message),
+      // Lets the team find and check what was answered for them.
+      action('add_label', ANSWERED_LABEL),
     ],
   },
   {

@@ -35,10 +35,19 @@ const formatReply = reply =>
       <span v-if="entry.error" class="text-xs text-n-ruby-11">
         {{ entry.error }}
       </span>
+      <span v-if="entry.outcome === 'not_sent'" class="text-xs text-n-slate-11">
+        {{ t('WORKFLOWS.HISTORY.NOT_SENT') }}
+      </span>
       <span v-if="entry.missing?.length" class="text-xs text-n-slate-11">
         {{
           t('WORKFLOWS.HISTORY.MISSING', { details: entry.missing.join(', ') })
         }}
+      </span>
+      <span
+        v-if="entry.answer"
+        class="text-xs whitespace-pre-wrap break-words text-n-slate-11"
+      >
+        {{ t('WORKFLOWS.HISTORY.ANSWER', { answer: entry.answer }) }}
       </span>
       <details v-if="entry.reply" class="text-xs text-n-slate-11">
         <summary class="cursor-pointer">

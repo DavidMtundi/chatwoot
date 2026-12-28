@@ -27,7 +27,7 @@ class AutomationRules::ActionService < ActionService
   end
 
   def send_attachment(blob_ids)
-    return if conversation_a_tweet?
+    return if conversation_a_tweet? || !@conversation.automatic_replies_allowed?
 
     blobs = @rule.files.blobs.where(id: blob_ids)
 
@@ -43,7 +43,7 @@ class AutomationRules::ActionService < ActionService
   end
 
   def send_message(message)
-    return if conversation_a_tweet?
+    return if conversation_a_tweet? || !@conversation.automatic_replies_allowed?
 
     params = { content: message[0], private: false, content_attributes: message_attribution }
     Messages::MessageBuilder.new(nil, @conversation, params).perform

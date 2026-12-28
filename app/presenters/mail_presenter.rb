@@ -1,4 +1,6 @@
 class MailPresenter < SimpleDelegator
+  include AutomatedMailDetection
+
   attr_accessor :mail
 
   def initialize(mail, account = nil)
@@ -105,7 +107,8 @@ class MailPresenter < SimpleDelegator
       subject: subject,
       text_content: text_content,
       to: to,
-      auto_reply: auto_reply?
+      auto_reply: auto_reply?,
+      bulk: bulk?
     }
   end
 
@@ -166,10 +169,6 @@ class MailPresenter < SimpleDelegator
     end
   end
 
-  def auto_reply?
-    auto_submitted? || x_auto_reply?
-  end
-
   def bounced?
     @mail.bounced? || header_value('X-Failed-Recipients').present?
   end
@@ -209,15 +208,6 @@ class MailPresenter < SimpleDelegator
   # In each case the topmost copy is the one to use, so read only that one.
   def header_value(name)
     Array.wrap(@mail[name]).first&.value
-  end
-
-  def auto_submitted?
-    auto_submitted = header_value('Auto-Submitted')
-    auto_submitted.present? && auto_submitted != 'no'
-  end
-
-  def x_auto_reply?
-    header_value('X-Autoreply') == 'yes'
   end
 
   # forcing the encoding of the content to UTF-8 so as to be compatible with database and serializers
