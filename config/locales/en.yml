@@ -549,6 +549,10 @@ en:
     online:
       delete: '%{contact_name} is Online, please try again later'
   integration_apps:
+    substack:
+      name: 'Substack'
+      short_description: 'Get replies to your newsletter as conversations.'
+      description: 'When readers reply to your Substack newsletter by email, their replies arrive in an email inbox you choose.'
     stripe:
       name: 'Stripe'
       short_description: 'View customer billing details in conversations.'

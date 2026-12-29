@@ -137,6 +137,11 @@
     "LOADING": "Fetching integrations",
     "SEARCH_PLACEHOLDER": "Search integrations...",
     "NO_RESULTS": "No integrations found matching your search",
+    "SECTIONS": {
+      "APPS": "Apps",
+      "CHANNELS": "Channels",
+      "CHANNELS_DESCRIPTION": "Add an inbox to receive messages from these places."
+    },
     "CAPTAIN": {
       "DISABLED": "Captain is not enabled on your account.",
       "CLICK_HERE_TO_CONFIGURE": "Click here to configure",
@@ -524,6 +529,55 @@
         "AGENT_DESCRIPTION": "Linear workspace is not connected. Request your administrator to connect a workspace to use this integration.",
         "DESCRIPTION": "Linear workspace is not connected. Click the button below to connect your workspace to use this integration.",
         "BUTTON_TEXT": "Connect Linear workspace"
+      }
+    },
+    "SUBSTACK": {
+      "HEADER": "Substack",
+      "CHOOSE": {
+        "TITLE": "Where should reader replies go?",
+        "DESCRIPTION": "Pick the email inbox your team should answer them from.",
+        "LABEL": "Email inbox",
+        "PLACEHOLDER": "Choose an email inbox",
+        "EMPTY": "You need an email inbox first. Add one, then come back here.",
+        "ADD_INBOX": "Add an email inbox",
+        "SUBMIT": "Continue"
+      },
+      "CONNECTED": {
+        "TITLE": "Finish the setup in Substack",
+        "DESCRIPTION": "Substack has no way to do this step for you. Reader replies will go to {inbox}.",
+        "COPY": "Copy address",
+        "DISCONNECT": "Remove"
+      },
+      "STEPS": {
+        "OPEN": {
+          "TITLE": "Open your publication's settings",
+          "DESCRIPTION": "Sign in to Substack, open your publication's dashboard and go to Settings."
+        },
+        "FORWARD": {
+          "TITLE": "Paste this address",
+          "DESCRIPTION": "In the Community section, paste it into “Forward reader emails to” and save."
+        },
+        "ALLOW": {
+          "TITLE": "Let readers reply",
+          "DESCRIPTION": "In the Emails section, check that “Who can reply to your emails” isn't set to “No one”."
+        },
+        "TEST": {
+          "TITLE": "Test it",
+          "DESCRIPTION": "Reply to one of your newsletters from another email address. The reply should appear in {inbox}."
+        }
+      },
+      "LIMITS": "This covers email replies only. Substack doesn't let other apps read direct messages, chat or comments.",
+      "API": {
+        "CREATE_SUCCESS": "Inbox saved. Now finish the setup in Substack.",
+        "CREATE_ERROR": "We couldn't save the inbox. Please try again.",
+        "DELETE_SUCCESS": "Substack removed",
+        "DELETE_ERROR": "We couldn't remove Substack. Please try again."
+      },
+      "DELETE": {
+        "TITLE": "Remove Substack?",
+        "MESSAGE": "Your inbox and its conversations stay. To stop replies arriving, also clear “Forward reader emails to” in Substack.",
+        "CONFIRM": "Yes, remove",
+        "CANCEL": "Cancel"
       }
     },
     "GOOGLE_TRANSLATE": {

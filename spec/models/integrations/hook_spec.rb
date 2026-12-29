@@ -453,4 +453,20 @@ RSpec.describe Integrations::Hook do
   def cloudflare_validator_result(success, error = nil)
     Integrations::Cloudflare::RealtimeKitCredentialsValidator::Result.new(success, error)
   end
+
+  describe 'substack' do
+    let(:account) { create(:account) }
+    let(:inbox) { create(:channel_email, account: account).inbox }
+
+    it 'connects one email inbox per account' do
+      hook = account.hooks.create!(app_id: 'substack', inbox: inbox)
+
+      expect(hook).to be_inbox
+      expect(account.hooks.build(app_id: 'substack', inbox: inbox)).not_to be_valid
+    end
+
+    it 'requires an inbox' do
+      expect(account.hooks.build(app_id: 'substack')).not_to be_valid
+    end
+  end
 end

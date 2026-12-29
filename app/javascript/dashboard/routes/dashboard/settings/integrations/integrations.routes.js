@@ -12,6 +12,7 @@ import Stripe from './Stripe.vue';
 import Notion from './Notion.vue';
 import Shopify from './Shopify.vue';
 import GoogleTranslate from './GoogleTranslate.vue';
+import Substack from './Substack.vue';
 
 export const redirectShopifyIfUnavailable = async (to, _from, next) => {
   const accountId = Number(to.params.accountId);
@@ -111,6 +112,15 @@ export default {
           path: 'google_translate',
           name: 'settings_integrations_google_translate',
           component: GoogleTranslate,
+          meta: {
+            featureFlag: FEATURE_FLAGS.INTEGRATIONS,
+            permissions: ['administrator'],
+          },
+        },
+        {
+          path: 'substack',
+          name: 'settings_integrations_substack',
+          component: Substack,
           meta: {
             featureFlag: FEATURE_FLAGS.INTEGRATIONS,
             permissions: ['administrator'],
