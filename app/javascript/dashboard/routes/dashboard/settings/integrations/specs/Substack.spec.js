@@ -71,6 +71,19 @@ describe('Substack integration settings', () => {
     });
   });
 
+  it('does not repeat an address already in the inbox name', () => {
+    mocks.inboxes = [
+      SUPPORT,
+      { ...SUPPORT, id: 3, name: 'Fees (fees@a.com)', email: 'fees@a.com' },
+    ];
+    const labels = mountPage()
+      .findAll('option')
+      .map(option => option.text());
+
+    expect(labels).toContain('Support (support@example.com)');
+    expect(labels).toContain('Fees (fees@a.com)');
+  });
+
   it('reports a failed save', async () => {
     const wrapper = mountPage();
     mocks.dispatch.mockRejectedValue(new Error('failed'));

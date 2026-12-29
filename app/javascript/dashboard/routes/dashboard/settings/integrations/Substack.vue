@@ -39,7 +39,9 @@ const emailInboxes = computed(() =>
 const inboxOptions = computed(() =>
   emailInboxes.value.map(inbox => ({
     value: inbox.id,
-    label: `${inbox.name} (${inbox.email})`,
+    label: inbox.name.includes(inbox.email)
+      ? inbox.name
+      : `${inbox.name} (${inbox.email})`,
   }))
 );
 const connectedInbox = computed(() =>
