@@ -1,5 +1,5 @@
 # Finds the answer to a customer's message in what the business has written: saved answers first, then
-# Help Center articles. Returns nil unless every question in the message has one clear answer, because
+# Help Center articles, website pages and PDFs. Returns nil unless every question in the message has one clear answer, because
 # leaving a message to a person is better than sending a wrong reply.
 class Knowledge::AnswerFinder
   # "similar" also accepts one word more or less in a short question.
@@ -9,7 +9,7 @@ class Knowledge::AnswerFinder
   CANDIDATE_LIMIT = 1_000
   # Emails break long lines, so only a shorter line ends a sentence.
   WRAPPED_LINE_LENGTH = 60
-  ARTICLE_LENGTH = 1_200
+  SECTION_LENGTH = 1_200
 
   def initialize(account:, match: 'close')
     @account = account
@@ -23,11 +23,15 @@ class Knowledge::AnswerFinder
     passages = phrases.index_with { |phrase| passage_for(phrase) }
     return if passages.any? { |phrase, passage| phrase.asking? && passage.nil? }
 
-    found = passages.values.compact.uniq
-    found.map { |passage| reply(passage) }.uniq.join("\n\n").presence
+    combined_reply(passages.values.compact.uniq)
   end
 
   private
+
+  def combined_reply(passages)
+    replies = passages.map { |passage| reply(passage) }
+    replies.uniq.join("\n\n").presence if replies.all?
+  end
 
   def phrases_in(text)
     sentences = lines(text).flat_map { |line| line.split(/(?<=[.?!])\s+/) }.grep(/[[:alnum:]]/)
@@ -45,10 +49,10 @@ class Knowledge::AnswerFinder
       score = phrase.similarity(Knowledge::Phrase.new(passage.phrase, passage.terms))
       [passage, score] if score >= @threshold
     end
-    answers, articles = scored.partition { |passage, _score| passage.source_type == 'KnowledgeAnswer' }
+    answers, sections = scored.partition { |passage, _score| passage.source_type == 'KnowledgeAnswer' }
     return clear_best(answers) if answers.any?
 
-    clear_best(articles) if phrase.asking?
+    clear_best(sections) if phrase.asking?
   end
 
   # A statement such as "I reset my password" must not get the answer to "How do I reset my password?".
@@ -68,14 +72,22 @@ class Knowledge::AnswerFinder
   def reply(passage)
     return passage.content if passage.source_type == 'KnowledgeAnswer'
 
-    article = passage.source
-    url = Rails.application.routes.url_helpers.public_portal_article_url(article.portal.slug, article.slug)
-    "#{shorten(passage.content)}\n\n[#{article.title}](#{url})"
+    url = page_url(passage.source)
+    # Without a page to read the rest on, a shortened text would be an incomplete answer.
+    return (passage.content if passage.content.length <= SECTION_LENGTH) if url.nil?
+
+    "#{shorten(passage.content)}\n\n[#{passage.source.title.delete('[]')}](#{url})"
+  end
+
+  def page_url(source)
+    return source.url if source.is_a?(KnowledgeDocument)
+
+    Rails.application.routes.url_helpers.public_portal_article_url(source.portal.slug, source.slug)
   end
 
   def shorten(content)
-    return content if content.length <= ARTICLE_LENGTH
+    return content if content.length <= SECTION_LENGTH
 
-    content.truncate(ARTICLE_LENGTH, separator: "\n\n", omission: "\n\n…")
+    content.truncate(SECTION_LENGTH, separator: "\n\n", omission: "\n\n…")
   end
 end

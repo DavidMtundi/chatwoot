@@ -136,6 +136,7 @@ RUN --mount=type=cache,target=/etc/apk/cache \
       imagemagick \
       git \
       vips \
+      poppler-utils \
       nodejs \
       && installed=true && break; \
   done \

@@ -126,6 +126,11 @@ en:
       cannot_revoke_current: You cannot revoke the current session.
 
   errors:
+    knowledge_documents:
+      one_source: 'Add either a website page or a PDF.'
+      not_a_pdf: 'Only PDF files can be added.'
+      too_large: 'The PDF is larger than 20 MB.'
+      limit: 'You can add up to %{count} website pages and PDFs.'
     agents:
       shared_name_update: 'This agent belongs to multiple accounts. Their name can only be changed from their profile.'
     installation_config:

@@ -183,6 +183,9 @@ Rails.application.routes.draw do
           resources :knowledge_answers, only: [:index, :create, :update, :destroy] do
             post :search, on: :collection
           end
+          resources :knowledge_documents, only: [:index, :create, :destroy] do
+            post :sync, on: :member
+          end
           resources :workflows, only: [:index, :create, :show, :update, :destroy] do
             post :test, on: :collection
             member do

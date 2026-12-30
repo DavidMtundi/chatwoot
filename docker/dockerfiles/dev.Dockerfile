@@ -63,6 +63,9 @@ RUN pnpm install --fetch-retries 5 --fetch-retry-mintimeout 10000
 # Layer 7: libvips for Active Storage image variants (avatars, thumbnails)
 RUN apk add --no-cache vips
 
+# Layer 8: poppler reads the text of PDFs added to the knowledge area
+RUN apk add --no-cache poppler-utils
+
 RUN mkdir -p /app/log
 COPY docker/entrypoints /app/docker/entrypoints
 

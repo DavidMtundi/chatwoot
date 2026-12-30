@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_28_192219) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_29_112929) do
   # These extensions should be enabled to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -1507,6 +1507,21 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_28_192219) do
     t.datetime "updated_at", null: false
     t.index ["account_id", "question"], name: "index_knowledge_answers_on_account_id_and_question", unique: true
     t.index ["created_by_id"], name: "index_knowledge_answers_on_created_by_id"
+  end
+
+  create_table "knowledge_documents", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "created_by_id"
+    t.string "title", null: false
+    t.string "url", limit: 2048
+    t.integer "status", default: 0, null: false
+    t.string "failure_reason"
+    t.integer "sections_count", default: 0, null: false
+    t.datetime "read_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "url"], name: "index_knowledge_documents_on_account_id_and_url", unique: true
+    t.index ["created_by_id"], name: "index_knowledge_documents_on_created_by_id"
   end
 
   create_table "knowledge_passages", force: :cascade do |t|

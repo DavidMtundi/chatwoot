@@ -1,7 +1,7 @@
 {
   "KNOWLEDGE": {
     "HEADER": "Knowledge",
-    "DESCRIPTION": "Answer a question once and let workflows send that answer to the next customer who asks. Published Help Center articles are searched too.",
+    "DESCRIPTION": "Answer a question once, or add website pages and PDFs, and let workflows answer the next customer who asks. Published Help Center articles are searched too.",
     "LIST": {
       "ADD": "Add answer",
       "SEARCH": "Search answers",
@@ -42,6 +42,41 @@
       "SAVED": "Answer saved",
       "DELETED": "Answer deleted",
       "LOAD_ERROR": "The answers could not be loaded"
+    },
+    "TABS": {
+      "ANSWERS": "Answers",
+      "DOCUMENTS": "Websites and PDFs"
+    },
+    "DOCUMENTS": {
+      "ADD_WEBSITE": "Add page",
+      "ADD_PDF": "Add PDF",
+      "PUBLIC_WARNING": "Its text can be sent to any customer, so add only what everyone may read.",
+      "SAVE": "Add",
+      "URL": "Page address",
+      "URL_PLACEHOLDER": "https://example.com/fees",
+      "URL_HELP": "Only this page is read, not the pages it links to. It is read again every day.",
+      "CHOOSE_FILE": "Choose a PDF",
+      "FILE_HELP": "Up to 20 MB. Scanned pages without text can't be read.",
+      "FILE_TOO_LARGE": "This PDF is larger than 20 MB.",
+      "SEARCH": "Search websites and PDFs",
+      "NAME": "Name",
+      "LOADING": "Loading websites and PDFs",
+      "EMPTY": "No website pages or PDFs yet",
+      "NO_RESULTS": "No website pages or PDFs match your search",
+      "READING": "Reading the text…",
+      "READY": "Ready, {count} section | Ready, {count} sections",
+      "READ_AGAIN": "Read again",
+      "FAILURES": {
+        "UNREACHABLE": "This page could not be opened. Check the address, then read it again.",
+        "UNSUPPORTED": "This address is not a web page or PDF.",
+        "TOO_LARGE": "This page is too large to read.",
+        "UNREADABLE": "This PDF could not be read. It may be damaged or protected with a password.",
+        "NO_TEXT": "No text was found. It may be a scan, or a page that needs a browser to load."
+      },
+      "DELETE_TITLE": "Delete from knowledge",
+      "DELETE_MESSAGE": "Workflows will stop answering from this:",
+      "DELETED": "Deleted",
+      "LOAD_ERROR": "The websites and PDFs could not be loaded"
     }
   }
 }

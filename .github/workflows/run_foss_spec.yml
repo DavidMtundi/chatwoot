@@ -118,8 +118,8 @@ jobs:
       - name: Install pnpm dependencies
         run: pnpm i
 
-      - name: Install libvips
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libvips42t64
+      - name: Install libvips and poppler
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libvips42t64 poppler-utils
 
       - name: Strip enterprise code
         run: |

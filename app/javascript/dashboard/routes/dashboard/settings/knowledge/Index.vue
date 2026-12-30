@@ -12,9 +12,11 @@ import {
   BaseTableCell,
   BaseTableRow,
 } from 'dashboard/components-next/table';
+import TabBar from 'dashboard/components-next/tabbar/TabBar.vue';
 import BaseSettingsHeader from '../components/BaseSettingsHeader.vue';
 import SettingsLayout from '../SettingsLayout.vue';
 import AnswerDialog from './components/AnswerDialog.vue';
+import DocumentList from './components/DocumentList.vue';
 import TryQuestion from './components/TryQuestion.vue';
 
 const { t } = useI18n();
@@ -24,6 +26,22 @@ const isLoading = ref(true);
 const searchQuery = ref('');
 const editedAnswer = ref(null);
 const answerToDelete = ref(null);
+const activeTab = ref('answers');
+const addedDocumentType = ref('');
+
+const tabs = computed(() => [
+  { key: 'answers', label: t('KNOWLEDGE.TABS.ANSWERS') },
+  { key: 'documents', label: t('KNOWLEDGE.TABS.DOCUMENTS') },
+]);
+
+const activeTabIndex = computed(() =>
+  tabs.value.findIndex(({ key }) => key === activeTab.value)
+);
+
+const showTab = ({ key }) => {
+  activeTab.value = key;
+  searchQuery.value = '';
+};
 
 const visibleAnswers = computed(() => {
   const query = searchQuery.value.trim();
@@ -92,10 +110,38 @@ onMounted(fetchAnswers);
         v-model:search-query="searchQuery"
         :title="t('KNOWLEDGE.HEADER')"
         :description="t('KNOWLEDGE.DESCRIPTION')"
-        :search-placeholder="t('KNOWLEDGE.LIST.SEARCH')"
+        :search-placeholder="
+          t(
+            activeTab === 'answers'
+              ? 'KNOWLEDGE.LIST.SEARCH'
+              : 'KNOWLEDGE.DOCUMENTS.SEARCH'
+          )
+        "
       >
+        <template #tabs>
+          <TabBar
+            :tabs="tabs"
+            :initial-active-tab="activeTabIndex"
+            @tab-changed="showTab"
+          />
+        </template>
         <template #actions>
+          <template v-if="activeTab === 'documents'">
+            <Button
+              :label="t('KNOWLEDGE.DOCUMENTS.ADD_PDF')"
+              size="sm"
+              variant="faded"
+              color="slate"
+              @click="addedDocumentType = 'pdf'"
+            />
+            <Button
+              :label="t('KNOWLEDGE.DOCUMENTS.ADD_WEBSITE')"
+              size="sm"
+              @click="addedDocumentType = 'website'"
+            />
+          </template>
           <Button
+            v-else
             :label="t('KNOWLEDGE.LIST.ADD')"
             size="sm"
             @click="editedAnswer = {}"
@@ -105,7 +151,14 @@ onMounted(fetchAnswers);
     </template>
     <template #body>
       <TryQuestion />
+      <DocumentList
+        v-if="activeTab === 'documents'"
+        :search-query="searchQuery"
+        :added-type="addedDocumentType"
+        @close-dialog="addedDocumentType = ''"
+      />
       <BaseTable
+        v-else
         :headers="headers"
         :items="visibleAnswers"
         :no-data-message="
