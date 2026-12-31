@@ -43,8 +43,20 @@ RSpec.describe 'Knowledge answers API', type: :request do
     create(:knowledge_answer, account: account, question: 'What are the fees?', answer: '500')
 
     post "#{path}/search", headers: headers, params: { text: 'How much are the fees?' }, as: :json
-    expect(response.parsed_body).to eq('answer' => '500')
+    expect(response.parsed_body).to eq('answer' => '500', 'notes' => [])
     post "#{path}/search", headers: headers, params: { text: 'Do you have a library?' }, as: :json
-    expect(response.parsed_body).to eq('answer' => nil)
+    expect(response.parsed_body).to eq('answer' => nil, 'notes' => [])
+  end
+
+  it 'shows matching private notes apart from the answer' do
+    author = create(:user, account: account)
+    note = create(:message, account: account, private: true, message_type: :outgoing, sender: author, content: 'The library opens at 8 am')
+
+    post "#{path}/search", headers: headers, params: { text: 'When does the library open?' }, as: :json
+
+    expect(response.parsed_body).to eq(
+      'answer' => nil,
+      'notes' => [{ 'id' => note.id, 'content' => note.content, 'author' => author.name, 'conversation_id' => note.conversation.display_id }]
+    )
   end
 end

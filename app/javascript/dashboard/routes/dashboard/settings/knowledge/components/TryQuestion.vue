@@ -17,6 +17,12 @@ const text = ref('');
 const result = ref(null);
 const isSearching = ref(false);
 
+const noteLink = note => ({
+  name: 'inbox_conversation',
+  params: { conversation_id: note.conversation_id },
+  query: { messageId: note.id },
+});
+
 const search = async () => {
   isSearching.value = true;
   try {
@@ -63,6 +69,35 @@ const search = async () => {
         />
       </template>
       <p v-else class="mb-0">{{ t('KNOWLEDGE.TRY.NOT_FOUND') }}</p>
+      <section v-if="result.notes.length" class="mt-4">
+        <h3 class="mb-1 text-sm font-medium text-n-slate-12">
+          {{ t('KNOWLEDGE.TRY.NOTES') }}
+        </h3>
+        <p class="mb-2">{{ t('KNOWLEDGE.TRY.NOTES_HELP') }}</p>
+        <ul class="flex flex-col gap-2 p-0 m-0 list-none">
+          <li
+            v-for="note in result.notes"
+            :key="note.id"
+            class="p-3 rounded-lg bg-n-solid-amber"
+          >
+            <div
+              v-dompurify-html="formatMessage(note.content)"
+              class="break-words line-clamp-4 text-n-slate-12"
+            />
+            <router-link
+              :to="noteLink(note)"
+              class="inline-block mt-1 text-n-slate-11 hover:underline"
+            >
+              {{
+                t('KNOWLEDGE.TRY.NOTE_SOURCE', {
+                  author: note.author,
+                  id: note.conversation_id,
+                })
+              }}
+            </router-link>
+          </li>
+        </ul>
+      </section>
     </div>
   </form>
 </template>

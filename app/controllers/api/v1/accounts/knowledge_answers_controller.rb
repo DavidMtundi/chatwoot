@@ -19,10 +19,11 @@ class Api::V1::Accounts::KnowledgeAnswersController < Api::V1::Accounts::BaseCon
     head :ok
   end
 
-  # Shows what a customer who writes this would be sent.
+  # Shows what a customer who writes this would be sent, and the private notes about it, which only the team may see.
   def search
-    finder = Knowledge::AnswerFinder.new(account: Current.account)
-    render json: { answer: finder.perform(params.require(:text)) }
+    text = params.require(:text)
+    @answer = Knowledge::AnswerFinder.new(account: Current.account).perform(text)
+    @notes = Knowledge::NoteFinder.new(account: Current.account).perform(text)
   end
 
   private

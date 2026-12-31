@@ -18,7 +18,10 @@
       "PLACEHOLDER": "How much are the fees?",
       "ACTION": "Find answer",
       "FOUND": "A workflow would answer:",
-      "NOT_FOUND": "No clear answer, so this would be left for your team. Add an answer, or add this wording to an existing one."
+      "NOT_FOUND": "No clear answer, so this would be left for your team. Add an answer, or add this wording to an existing one.",
+      "NOTES": "From your team's private notes",
+      "NOTES_HELP": "Only administrators see these here. They are never sent to customers.",
+      "NOTE_SOURCE": "{author}, conversation {id}"
     },
     "FORM": {
       "ADD_TITLE": "Add answer",
