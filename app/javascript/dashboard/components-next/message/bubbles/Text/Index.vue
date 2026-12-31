@@ -9,6 +9,9 @@ import TranslationToggle from 'dashboard/components-next/message/TranslationTogg
 import { MESSAGE_TYPES } from '../../constants';
 import { MESSAGE_STATUS } from 'shared/constants/messages';
 import { useMessageContext } from '../../provider.js';
+import Button from 'dashboard/components-next/button/Button.vue';
+import { emitter } from 'shared/helpers/mitt';
+import { BUS_EVENTS } from 'shared/constants/busEvents';
 import { useTranslations } from 'dashboard/composables/useTranslations';
 
 const TEXT_SHIMMER_CLASS =
@@ -70,6 +73,13 @@ const isEmpty = computed(() => {
 
 const handleSeeOriginal = () => {
   showingOriginal.value = !showingOriginal.value;
+};
+
+const insertDraft = () => {
+  emitter.emit(
+    BUS_EVENTS.INSERT_INTO_RICH_EDITOR,
+    contentAttributes.value.aiDraft
+  );
 };
 
 const measureHeight = () => {
@@ -139,6 +149,16 @@ const morphHeight = () => {
       >
         {{ $t('CONVERSATION.REQUEST_CONTACT_INFO.STATES.IDENTITY_CONFLICT') }}
       </span>
+      <div v-if="contentAttributes?.aiDraft">
+        <Button
+          sm
+          slate
+          faded
+          icon="i-lucide-reply"
+          :label="$t('CONVERSATION.USE_AI_DRAFT')"
+          @click="insertDraft"
+        />
+      </div>
       <AttachmentChips :attachments="attachments" class="gap-2" />
       <template v-if="isTemplate">
         <div

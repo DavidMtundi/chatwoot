@@ -6,6 +6,7 @@ import {
   COLUMN_GAP,
   DECISION_TYPES,
   DEFAULT_WAIT_MINUTES,
+  MAX_CATEGORIES,
   MAX_DETAILS,
   REPLIED_BY,
   ROW_GAP,
@@ -109,6 +110,8 @@ const defaultSettings = (type, eventName) =>
       data: API_DATA.FIELDS,
       fields: [],
     },
+    [STEP_TYPES.AI_SORT]: { categories: [{ name: '', value: '' }] },
+    [STEP_TYPES.AI_DRAFT]: { guidance: '' },
   })[type];
 
 const nextId = ({ steps }) => {
@@ -220,6 +223,11 @@ export const areDetailsIncomplete = details =>
   details.length > MAX_DETAILS ||
   details.some(({ name, value }) => !name.trim() || !/[\p{L}\d]/u.test(value));
 
+const areCategoriesIncomplete = categories =>
+  !categories.length ||
+  categories.length > MAX_CATEGORIES ||
+  categories.some(({ name }) => !name);
+
 export const isIncomplete = (step, actionTypes) => {
   if (step.type === STEP_TYPES.CONDITION) {
     return (
@@ -232,6 +240,9 @@ export const isIncomplete = (step, actionTypes) => {
   }
   if (step.type === STEP_TYPES.DETAILS) {
     return areDetailsIncomplete(step.details);
+  }
+  if (step.type === STEP_TYPES.AI_SORT) {
+    return areCategoriesIncomplete(step.categories);
   }
   if (step.type === STEP_TYPES.API_CALL) return isIncompleteApiCall(step);
   return false;

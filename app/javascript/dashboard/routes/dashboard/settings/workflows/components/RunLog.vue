@@ -49,6 +49,15 @@ const formatReply = reply =>
       >
         {{ t('WORKFLOWS.HISTORY.ANSWER', { answer: entry.answer }) }}
       </span>
+      <span v-if="entry.category" class="text-xs text-n-slate-11">
+        {{ t('WORKFLOWS.HISTORY.CATEGORY', { label: entry.category }) }}
+      </span>
+      <span
+        v-if="entry.draft"
+        class="text-xs whitespace-pre-wrap break-words text-n-slate-11"
+      >
+        {{ t('WORKFLOWS.HISTORY.DRAFT', { draft: entry.draft }) }}
+      </span>
       <details v-if="entry.reply" class="text-xs text-n-slate-11">
         <summary class="cursor-pointer">
           {{ t('WORKFLOWS.HISTORY.API_REPLY') }}

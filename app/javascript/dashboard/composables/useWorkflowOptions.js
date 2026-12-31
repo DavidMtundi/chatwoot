@@ -182,6 +182,10 @@ export function useWorkflowOptions(eventName) {
         return describeAction(step);
       case STEP_TYPES.API_CALL:
         return [step.method, step.url].join(' ');
+      case STEP_TYPES.AI_SORT:
+        return step.categories.map(({ name }) => name).join(', ');
+      case STEP_TYPES.AI_DRAFT:
+        return step.guidance || t('WORKFLOWS.AI_DRAFT.HINT');
       default:
         return t('WORKFLOWS.BUSINESS_HOURS_HINT');
     }

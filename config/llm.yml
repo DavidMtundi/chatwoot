@@ -163,3 +163,13 @@ features:
   help_center_search:
     models: [text-embedding-3-small]
     default: text-embedding-3-small
+  workflow_message_sorting:
+    models: [gpt-6-luna, gpt-6.1-terra, gpt-6-sol]
+    default: gpt-6-luna
+    reasoning_effort: low
+    internal: true
+  workflow_reply_draft:
+    models: [gpt-6-luna, gpt-6.1-terra, gpt-6-sol]
+    default: gpt-6-luna
+    reasoning_effort: low
+    internal: true

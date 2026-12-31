@@ -16,6 +16,18 @@ class Workflows::ActionService < AutomationRules::ActionService
     Current.reset
   end
 
+  # The interface offers the draft on the note as a ready reply.
+  def add_draft_note(draft)
+    Current.executed_by = @rule
+    note = I18n.t('workflows.ai.draft_note', draft: draft.text)
+    note += "\n\n#{I18n.t('workflows.ai.draft_sources', sources: draft.sources.join(', '))}" if draft.sources.any?
+    params = { content: note, private: true, content_attributes: { ai_draft: draft.text } }
+
+    Messages::MessageBuilder.new(nil, @conversation.reload, params).perform
+  ensure
+    Current.reset
+  end
+
   def hand_over
     Current.executed_by = @rule
     add_private_note([I18n.t('workflows.hand_over_note', name: @rule.name)])

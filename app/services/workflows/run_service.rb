@@ -37,6 +37,8 @@ class Workflows::RunService
     when 'api_call' then call_api(step)
     when 'details' then check_details(step)
     when 'answer' then find_answer(step)
+    when 'ai_sort' then sort_message(step)
+    when 'ai_draft' then draft_reply(step)
     else decide(step)
     end
   end
@@ -82,6 +84,23 @@ class Workflows::RunService
     answer = decision_service.found_answer(step)
     outcome = answer ? 'yes' : 'no'
     advance(step, outcome, step[outcome], { answer: answer }.compact)
+  end
+
+  def sort_message(step)
+    category = decision_service.category(step)
+    return advance(step, 'no', step['no']) if category.nil?
+
+    action_service.perform('add_label', [category])
+    advance(step, 'yes', step['yes'], category: category)
+  end
+
+  # The draft is only ever left as a private note, for the team to check and send.
+  def draft_reply(step)
+    draft = decision_service.draft(step)
+    return advance(step, 'no', step['no']) if draft.nil?
+
+    action_service.add_draft_note(draft)
+    advance(step, 'yes', step['yes'], draft: draft.text)
   end
 
   def pause(step)

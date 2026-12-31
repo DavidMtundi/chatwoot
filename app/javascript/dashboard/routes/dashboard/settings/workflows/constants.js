@@ -16,6 +16,8 @@ export const STEP_TYPES = {
   WAIT: 'wait',
   ACTION: 'action',
   API_CALL: 'api_call',
+  AI_SORT: 'ai_sort',
+  AI_DRAFT: 'ai_draft',
 };
 
 export const STEP_ICONS = {
@@ -27,6 +29,8 @@ export const STEP_ICONS = {
   [STEP_TYPES.WAIT]: 'i-lucide-timer',
   [STEP_TYPES.ACTION]: 'i-lucide-zap',
   [STEP_TYPES.API_CALL]: 'i-lucide-plug',
+  [STEP_TYPES.AI_SORT]: 'i-lucide-sparkles',
+  [STEP_TYPES.AI_DRAFT]: 'i-lucide-pen-line',
 };
 
 export const DECISION_TYPES = [
@@ -35,6 +39,8 @@ export const DECISION_TYPES = [
   STEP_TYPES.REPLIED,
   STEP_TYPES.DETAILS,
   STEP_TYPES.ANSWER,
+  STEP_TYPES.AI_SORT,
+  STEP_TYPES.AI_DRAFT,
 ];
 
 export const REPLIED_BY = { AGENT: 'agent', CUSTOMER: 'customer' };
@@ -48,6 +54,9 @@ export const API_QUERY_METHODS = ['GET', 'DELETE'];
 export const API_DATA = { CONVERSATION: 'conversation', FIELDS: 'fields' };
 
 export const MAX_DETAILS = 10;
+export const MAX_CATEGORIES = 10;
+export const CATEGORY_DESCRIPTION_LIMIT = 500;
+export const GUIDANCE_LIMIT = 1000;
 
 export const DEFAULT_WAIT_MINUTES = 60;
 export const MAX_WAIT_MINUTES = 43200; // 30 days

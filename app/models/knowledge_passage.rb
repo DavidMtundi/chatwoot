@@ -1,6 +1,8 @@
 # One searchable piece of what the business knows: a way of asking a saved question, or a section of a
 # Help Center article, website page or PDF. Every kind of source is stored in this shape, so search treats them alike.
 class KnowledgePassage < ApplicationRecord
+  include PgSearch::Model
+
   belongs_to :account
   belongs_to :source, polymorphic: true
 
@@ -12,6 +14,12 @@ class KnowledgePassage < ApplicationRecord
       .or(where(source_type: 'KnowledgeDocument', source_id: KnowledgeDocument.not_failed.select(:id)))
   }
   scope :sharing_terms, ->(terms) { where(arel_table[:terms].overlaps(terms)) }
+
+  pg_search_scope(
+    :matching_words,
+    against: { phrase: 'A', content: 'B' },
+    using: { tsearch: { dictionary: 'english', any_word: true, normalization: 2 } }
+  )
 
   # Takes passages as hashes with a phrase and its content.
   def self.replace_for(source, passages)

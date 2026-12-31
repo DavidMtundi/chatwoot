@@ -78,6 +78,18 @@ RSpec.describe Workflow do
     end
   end
 
+  it 'only accepts AI sorting with labels and AI drafts with short instructions' do
+    sort = { 'id' => 's', 'type' => 'ai_sort', 'categories' => [{ 'name' => 'fees', 'value' => 'Prices' }] }
+    draft = { 'id' => 'd', 'type' => 'ai_draft', 'guidance' => 'Be brief' }
+
+    expect(workflow_with(sort)).to be_valid
+    expect(workflow_with(draft)).to be_valid
+    [nil, [], [{ 'name' => '' }], [{ 'name' => 'a', 'value' => 'b' * 501 }], [{ 'name' => 'a' }] * 11].each do |categories|
+      expect(workflow_with(sort.merge('categories' => categories))).not_to be_valid, "accepted #{categories}"
+    end
+    expect(workflow_with(draft.merge('guidance' => 'a' * 1001))).not_to be_valid
+  end
+
   it 'only accepts answer checks with a known match setting' do
     step = { 'id' => 'a', 'type' => 'answer', 'match' => 'similar' }
 

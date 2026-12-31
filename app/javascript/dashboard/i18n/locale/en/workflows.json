@@ -119,7 +119,9 @@
       "ANSWER": "Do we have an answer?",
       "WAIT": "Wait",
       "ACTION": "Do something",
-      "API_CALL": "Call an API"
+      "API_CALL": "Call an API",
+      "AI_SORT": "Sort with AI",
+      "AI_DRAFT": "Draft a reply with AI"
     },
     "REPLIED_BY": {
       "AGENT": "A team member replied",
@@ -150,7 +152,8 @@
       "WAIT_HELP": "Pause here before the next step, for up to 30 days.",
       "REPLIED_HELP": "Checks for a reply since the workflow started. Place it after a wait to follow up on unanswered messages.",
       "BUSINESS_HOURS_HELP": "The Yes path runs while the inbox is open. An inbox without business hours is always open. Set the hours in the inbox settings.",
-      "REMOVE_STEP": "Remove step"
+      "REMOVE_STEP": "Remove step",
+      "AI_ACCOUNT": "This step uses your OpenAI account, which charges for use. Connect it in Settings → Integrations."
     },
     "DETAILS": {
       "HELP": "Looks for these details in the customer's messages, the email subject and saved custom attributes. The Yes path runs when all of them are found. On the No path, write {variable} in a message or note to list only what is missing.",
@@ -187,7 +190,7 @@
       "REPLY_HELP": "Later messages, notes and API calls can use the latest answer. Write {variable} for a value named “{name}”, or {nested} for one inside another. If the value is missing, a person takes over."
     },
     "TEST": {
-      "HELP": "Try this workflow on an existing conversation. Conditions are really checked, but nothing is sent or changed.",
+      "HELP": "Try this workflow on an existing conversation. Conditions are really checked, but nothing is sent or changed. AI steps really use your OpenAI account.",
       "CONVERSATION": "Conversation",
       "PLACEHOLDER": "Choose a conversation",
       "SEARCH_PLACEHOLDER": "Number, name, email or subject",
@@ -204,7 +207,9 @@
       "MISSING": "Missing: {details}",
       "CONVERSATION": "Conversation #{id}",
       "ANSWER": "Answer found: {answer}",
-      "NOT_SENT": "The sender is a no-reply address or a newsletter."
+      "NOT_SENT": "The sender is a no-reply address or a newsletter.",
+      "CATEGORY": "Label: {label}",
+      "DRAFT": "Draft: {draft}"
     },
     "VALIDATION": {
       "NAME": "Give the workflow a name first",
@@ -231,6 +236,20 @@
       "TURNED_ON": "Workflow turned on",
       "TURNED_OFF": "Workflow turned off",
       "LOAD_ERROR": "The workflow could not be loaded"
+    },
+    "AI_SORT": {
+      "HELP": "AI reads the customer's message, picks the label that fits best and adds it. The Yes path runs when a label fits. Otherwise the No path runs.",
+      "LABEL": "Choose a label",
+      "DESCRIPTION": "When does it apply? For example: questions about prices",
+      "ADD": "Add label",
+      "REMOVE": "Remove label",
+      "NO_LABELS": "You have no labels yet. Create them in Settings → Labels."
+    },
+    "AI_DRAFT": {
+      "HELP": "AI writes a reply using only your Knowledge and published Help Center articles, and leaves it as a private note for your team. Nothing is sent to the customer. The No path runs when your knowledge does not answer the message.",
+      "HINT": "Leaves a private note for your team",
+      "GUIDANCE": "Instructions (optional)",
+      "GUIDANCE_PLACEHOLDER": "For example: be friendly and sign off as the Admissions team"
     }
   }
 }

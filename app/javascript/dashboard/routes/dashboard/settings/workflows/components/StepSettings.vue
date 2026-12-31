@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n';
 import ConditionRow from 'dashboard/components-next/filter/ConditionRow.vue';
 import DurationInput from 'dashboard/components-next/input/DurationInput.vue';
 import { DURATION_UNITS } from 'dashboard/components-next/input/constants';
+import TextArea from 'dashboard/components-next/textarea/TextArea.vue';
 import NextButton from 'dashboard/components-next/button/Button.vue';
 import AutomationActionInput from 'dashboard/components/widgets/AutomationActionInput.vue';
 import {
@@ -12,9 +13,11 @@ import {
 } from 'dashboard/helper/automationHelper';
 import { defaultConditions } from 'dashboard/helper/workflowGraph';
 import ApiCallSettings from './ApiCallSettings.vue';
+import CategoriesSettings from './CategoriesSettings.vue';
 import DetailsSettings from './DetailsSettings.vue';
 import {
   ANSWER_MATCHES,
+  GUIDANCE_LIMIT,
   MAX_WAIT_MINUTES,
   REPLIED_BY,
   STEP_TYPES,
@@ -206,6 +209,38 @@ defineExpose({ showErrors });
       :step="step"
       @update="changes => emit('update', changes)"
     />
+
+    <template v-else-if="step.type === STEP_TYPES.AI_SORT">
+      <p class="mb-0 text-sm text-n-slate-11">
+        {{ t('WORKFLOWS.AI_SORT.HELP') }}
+      </p>
+      <CategoriesSettings
+        :model-value="step.categories"
+        :labels="getActionDropdownValues('add_label')"
+        @update:model-value="categories => emit('update', { categories })"
+      />
+      <p class="mb-0 text-xs text-n-slate-11">
+        {{ t('WORKFLOWS.SETTINGS.AI_ACCOUNT') }}
+      </p>
+    </template>
+
+    <template v-else-if="step.type === STEP_TYPES.AI_DRAFT">
+      <p class="mb-0 text-sm text-n-slate-11">
+        {{ t('WORKFLOWS.AI_DRAFT.HELP') }}
+      </p>
+      <TextArea
+        :model-value="step.guidance"
+        :label="t('WORKFLOWS.AI_DRAFT.GUIDANCE')"
+        :placeholder="t('WORKFLOWS.AI_DRAFT.GUIDANCE_PLACEHOLDER')"
+        :max-length="GUIDANCE_LIMIT"
+        show-character-count
+        auto-height
+        @update:model-value="guidance => emit('update', { guidance })"
+      />
+      <p class="mb-0 text-xs text-n-slate-11">
+        {{ t('WORKFLOWS.SETTINGS.AI_ACCOUNT') }}
+      </p>
+    </template>
 
     <p v-else class="mb-0 text-sm text-n-slate-11">
       {{ t('WORKFLOWS.SETTINGS.BUSINESS_HOURS_HELP') }}

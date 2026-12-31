@@ -1,10 +1,11 @@
 class Workflows::DecisionService
-  TYPES = %w[condition business_hours replied details answer].freeze
+  TYPES = %w[condition business_hours replied details answer ai_sort ai_draft].freeze
 
-  def initialize(conversation:, message:, since:)
+  def initialize(conversation:, message:, since:, ai_deadline: nil)
     @conversation = conversation
     @message = message
     @since = since
+    @ai_deadline = ai_deadline
   end
 
   def perform(step)
@@ -22,11 +23,27 @@ class Workflows::DecisionService
   end
 
   def found_answer(step)
-    message = @message || @conversation.messages.incoming.last
-    Knowledge::AnswerFinder.new(account: @conversation.account, match: step['match']).perform(message&.content)
+    Knowledge::AnswerFinder.new(account: @conversation.account, match: step['match']).perform(customer_message&.content)
+  end
+
+  def category(step)
+    Workflows::MessageSorter.new(client: ai_client, categories: step['categories']).perform(customer_message)
+  end
+
+  def draft(step)
+    drafter = Workflows::ReplyDrafter.new(client: ai_client, conversation: @conversation, guidance: step['guidance'])
+    drafter.perform(customer_message)
   end
 
   private
+
+  def customer_message
+    @message || @conversation.messages.incoming.last
+  end
+
+  def ai_client
+    Workflows::AiClient.new(account: @conversation.account, deadline: @ai_deadline)
+  end
 
   def condition_set(step)
     Workflows::ConditionSet.new(account: @conversation.account, conditions: step['conditions'], id: step['id'])

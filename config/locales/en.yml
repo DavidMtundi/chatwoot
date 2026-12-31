@@ -846,6 +846,13 @@ en:
   workflows:
     hand_over_note: 'The workflow "%{name}" stopped because a step failed. Please take over this conversation.'
     interrupted: 'The workflow was interrupted'
+    ai:
+      draft_note: "**Draft reply written by AI. Check it before you send it.**\n\n%{draft}"
+      draft_sources: 'Based on: %{sources}'
+      not_connected: 'OpenAI is not connected. Connect it in Settings > Integrations.'
+      timeout: 'The AI took too long to answer'
+      unreadable: 'The AI sent an answer that could not be read'
+      failed: 'The AI request failed: %{reason}'
   crm:
     no_message: 'No messages in conversation'
     attachment: '[Attachment: %{type}]'

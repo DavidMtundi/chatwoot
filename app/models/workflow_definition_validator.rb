@@ -66,6 +66,15 @@ class WorkflowDefinitionValidator < ActiveModel::Validator
     when 'replied' then validate_replied(step['by'])
     when 'details' then validate_details(step['details'])
     when 'answer' then validate_answer(step['match'])
+    when 'ai_sort', 'ai_draft' then validate_ai(step)
+    end
+  end
+
+  def validate_ai(step)
+    if step['type'] == 'ai_sort'
+      add_error('has an incomplete AI sorting step') unless Workflows::MessageSorter.valid?(step['categories'])
+    else
+      add_error('has AI style notes that are too long') unless Workflows::ReplyDrafter.valid_guidance?(step['guidance'])
     end
   end
 

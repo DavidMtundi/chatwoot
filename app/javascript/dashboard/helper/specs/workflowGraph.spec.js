@@ -122,6 +122,15 @@ describe('workflowGraph', () => {
     );
   });
 
+  it('reports AI sorting without a label', () => {
+    const { step } = add(emptyDefinition(), fromTrigger, 'ai_sort');
+    const categories = [{ name: 'fees', value: '' }];
+
+    expect(isIncomplete(step, [])).toBe(true);
+    expect(isIncomplete({ ...step, categories: [] }, [])).toBe(true);
+    expect(isIncomplete({ ...step, categories }, [])).toBe(false);
+  });
+
   it('reports details checks without a name or an example', () => {
     const { step } = add(emptyDefinition(), fromTrigger, 'details');
     const withDetail = (name, value) => ({

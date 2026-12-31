@@ -468,7 +468,8 @@
       "HOLD_FAILED": "Couldn't update the hold. Please try again.",
       "VIEW_CHAT_HISTORY": "View chat history",
       "GO_TO_CONVERSATION": "Go to conversation thread"
-    }
+    },
+    "USE_AI_DRAFT": "Use this reply"
   },
   "EMAIL_TRANSCRIPT": {
     "TITLE": "Send conversation transcript",

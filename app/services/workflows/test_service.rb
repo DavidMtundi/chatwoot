@@ -1,5 +1,8 @@
 # Walks a workflow against an existing conversation and reports what each step would do, without doing it.
 class Workflows::TestService
+  # The whole test runs inside one web request, which is cut off after 15 seconds.
+  AI_TIME = 12.seconds
+
   def initialize(workflow:, conversation:)
     @workflow = workflow
     @conversation = conversation
@@ -11,14 +14,30 @@ class Workflows::TestService
     log = []
     step_id = @definition.start_id
     while (step = @definition.step(step_id))
-      outcome = outcome_for(step)
-      log << { step_id: step['id'], type: step['type'], action_name: step['action_name'], outcome: outcome, **findings(step) }.compact
-      step_id = Workflows::DecisionService::TYPES.include?(step['type']) ? step[outcome] : step['next']
+      entry = check(step)
+      log << { step_id: step['id'], type: step['type'], action_name: step['action_name'], **entry }.compact
+      break if entry[:outcome] == 'failed'
+
+      step_id = Workflows::DecisionService::TYPES.include?(step['type']) ? step[entry[:outcome]] : step['next']
     end
     log
   end
 
   private
+
+  def check(step)
+    case step['type']
+    when 'ai_sort' then ai_entry(:category, decision_service.category(step))
+    when 'ai_draft' then ai_entry(:draft, decision_service.draft(step)&.text)
+    else { outcome: outcome_for(step), **findings(step) }
+    end
+  rescue Workflows::AiClient::Error => e
+    { outcome: 'failed', error: e.message }
+  end
+
+  def ai_entry(name, value)
+    { :outcome => value ? 'yes' : 'no', name => value }
+  end
 
   def outcome_for(step)
     return 'not_sent' if step['action_name'] == 'send_message' && !@conversation.automatic_replies_allowed?
@@ -38,7 +57,10 @@ class Workflows::TestService
 
   def decision_service
     @decision_service ||= Workflows::DecisionService.new(
-      conversation: @conversation, message: @message, since: @message&.created_at || @conversation.created_at
+      conversation: @conversation,
+      message: @message,
+      since: @message&.created_at || @conversation.created_at,
+      ai_deadline: AI_TIME.from_now
     )
   end
 end
